@@ -30,7 +30,7 @@ header .sub{color:#b9b9b2;font-size:15px;margin-top:4px}
 .days{display:flex;gap:8px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
 .days button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #3a3a3a;background:transparent;color:#f4f4f0;font-weight:600}
 .days button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
-.pday{margin-bottom:10px}.pday .num{flex:none}.pcur{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:transparent;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;margin-top:8px}.pcur span{font-size:13px;color:var(--mute)}.pcur b{font-size:15px}.pcur i{font-style:normal;color:var(--acc);font-weight:700;font-size:14px;margin-top:4px}
+.pday{margin-bottom:10px}.pday .num{flex:none}.pcur{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:transparent;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;margin-top:8px}.pcur .row{flex-wrap:wrap}.pcur span{font-size:13px;color:var(--mute)}.pcur b{font-size:15px}.pcur i{font-style:normal;color:var(--acc);font-weight:700;font-size:14px;margin-top:4px}
 .pk{display:block;width:100%;text-align:left;background:var(--card,#fff);border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px}.pk b{display:block;font-size:20px}.pk span{color:var(--mute);font-size:14px}.ochips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ochips button{border:1.5px solid var(--line);border-radius:20px;padding:7px 12px;background:var(--bg);font-size:14px;font-weight:600}.ochips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.prow{display:flex;align-items:center;gap:10px;margin-bottom:6px}.prow b{min-width:52px}.prow select{flex:1;height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;padding:0 10px}.plist{margin:4px 0 8px;padding-left:22px;font-size:14px;color:var(--ink)}.plist li{margin:2px 0}
 .mode{display:flex;gap:6px;margin-top:12px}.mode button{flex:1;min-height:40px;border-radius:10px;border:1.5px solid #3a3a3a;background:transparent;color:#cfcfc8;font-weight:600;font-size:14px}.mode button[aria-pressed=true]{background:#f4f4f0;color:#141414;border-color:#f4f4f0}
 .prog{height:8px;background:#333;border-radius:4px;margin-top:14px;overflow:hidden}
@@ -345,7 +345,7 @@ function rPlan(){const v=$('#view');if(!LIBX){header('Program','');v.innerHTML='
   if(!plan&&!pLv){header('Programın','<b style="color:var(--acc)">1. adım</b> · Seviyeni seç');
     v.innerHTML=Object.entries(PLV).map(([k,x])=>`<button class="pk" data-plv="${k}"><b>${x[0]}</b><span>${x[1]}</span></button>`).join('')
      +(myDays().length?`<div class="pcur"><span>Mevcut programın</span><b>${myDays().map((d,i)=>(i+1)+'. '+esc(d.n)).join(' · ')}</b>
-     <div class="row" style="margin:8px 0 0;gap:8px">${pdel?`<button class="btn sm" id="pdelno">Vazgeç</button><button class="btn sm" id="pdelyes" style="background:#c62828;color:#fff;border-color:#c62828">Evet, programı sil</button>`:`<button class="btn sm" id="pcuredit">Düzenle</button><button class="btn sm" id="pdel" style="color:#c62828;border-color:#c62828">Programı sil</button>`}</div>
+     <div class="row" style="margin:8px 0 0;gap:8px">${pdel?`<button class="btn sm" id="pdelno">Vazgeç</button><button class="btn sm" id="pdelyes" style="background:#c62828;color:#fff;border-color:#c62828">Evet, programı sil</button>`:`<button class="btn sm pri" id="pshuf">Hareketleri karıştır</button>${S.program.prevShuf?'<button class="btn sm" id="punshuf">Geri al</button>':''}<button class="btn sm" id="pcuredit">Düzenle</button><button class="btn sm" id="pdel" style="color:#c62828;border-color:#c62828">Programı sil</button>`}</div>
      ${pdel?'<p class="hint" style="margin:6px 0 0">Sadece program silinir. Geçmiş idmanların ve ölçümlerin kalır.</p>':''}</div>`:'');return}
   if(!plan){header(esc(PLV[pLv][0]),'<b style="color:var(--acc)">2. adım</b> · Haftada kaç gün spora gideceksin?');
     v.innerHTML=`<button class="btn pri big" id="plvback" style="margin-bottom:12px">← Seviyeyi değiştir</button>`+[3,4,5].map(n=>`<button class="pk" data-pk="${n}"><b>${n} gün</b><span>Haftada ${n} gün idman, ${7-n} gün dinlenme</span></button>`).join('');return}
@@ -362,7 +362,7 @@ function savePlan(){const P=S.program;P.custom??={};
   plan.days.forEach((d,i)=>{const id='w-'+uid(),o=DOPT.find(x=>x[0]===d.o);first??=id;
     d.items.forEach(x=>{if(x.ex.startsWith('x-')){P.custom[x.ex]=x.n;LIB[x.ex]??={n:x.n,lib:+x.ex.slice(2)}}});
     P.days.push({id,n:o?o[1]:'Gün '+(i+1),o:d.o,mine:1,items:d.items.map(x=>({ex:x.ex,kg:x.kg??null,reps:x.reps||10,sets:x.sets||3,note:x.note||''}))})});
-  P.split=plan.k;P.lv=plan.lv;P.mode='program';plan=null;pLv=null;planOpen=false;planPick=false;day=first;tab='idman';saveProgram();render();scrollTo(0,0);toast('Program kaydedildi')}
+  delete P.prevShuf;P.split=plan.k;P.lv=plan.lv;P.mode='program';plan=null;pLv=null;planOpen=false;planPick=false;day=first;tab='idman';saveProgram();render();scrollTo(0,0);toast('Program kaydedildi')}
 function rEdit(D){
   $('#view').innerHTML=`<div class="card pad"><h2 class="sec" style="margin-top:0">${esc(D.n)} programı</h2>
   ${D.mine?`<div class="fg" style="margin-bottom:10px"><label for="dname">Günün adı</label><input id="dname" value="${esc(D.n)}"></div><div class="row" style="margin:0 0 10px"><button class="btn sm" data-mvday="-1">← Öne al</button><button class="btn sm" data-mvday="1">Sona doğru →</button></div>`:''}
@@ -396,9 +396,10 @@ function rOlcum(){
 let target=null;let hq='',reg=null,hlimit=40,sel=[],lv='b',preName='',preCfg=null;// sel: [{id,n}]
 const isSel=id=>sel.some(x=>x.id===id);
 const PICKM={ust:['chest','lats','shoulders','triceps','biceps','middle back'],alt:['quadriceps','hamstrings','glutes','calves','quadriceps','hamstrings'],genel:['chest','lats','quadriceps','shoulders','hamstrings','abdominals'],sirt:['lats','middle back','lats','middle back','lats','middle back'],kalca:['glutes','abductors','adductors','glutes','glutes','glutes']};
-function autoPick(R,n,ex,lv){const P=new Set(PRE.flatMap(p=>Object.values(p[1]).flat()));
+function autoPick(R,n,ex,lv,rnd){const P=new Set(PRE.flatMap(p=>Object.values(p[1]).flat()));
   const C=[426,881,641,471,848,227,424,659,422,770,2,551,682,606,270,112,313,65,616,53,72,247,225,61];const ci=d=>{if(lv==='i')return {barbell:0,dumbbell:1,cable:2,machine:3}[d.eq]??4;const i=C.indexOf(d.k);return i<0?99:i};
   const L=LIBX.filter(d=>inReg(d,R)&&d.im&&!ex.has(d.k)).sort((a,c)=>(ci(a)-ci(c))||(P.has(c.k)-P.has(a.k))||(rank(a)-rank(c))||((a.lv==='beginner'?0:1)-(c.lv==='beginner'?0:1)));
+  if(rnd){const T=L.splice(0,Math.min(L.length,n*3));for(let i=T.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[T[i],T[j]]=[T[j],T[i]]}L.unshift(...T)}
   const M=PICKM[R[0]];if(!M)return L.slice(0,n);const out=[];
   for(const m of M){if(out.length>=n)break;const d=L.find(x=>x.m[0]===m&&!out.includes(x));if(d)out.push(d)}
   for(const d of L)if(out.length<n&&!out.includes(d))out.push(d);return out}
@@ -536,9 +537,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
   if(b.id==='pback'){plan=null;if(!pLv)pLv='o';rPlan();scrollTo(0,0);return}
   if(ds.plv){pLv=ds.plv;plan=null;rPlan();scrollTo(0,0);return}
   if(b.id==='plvback'){pLv=null;plan=null;rPlan();scrollTo(0,0);return}
+  if(b.id==='pshuf'){const P=S.program,lv=P.lv||'o',L0=LV.find(l=>l[0]===lv);P.prevShuf=myDays().map(d=>({id:d.id,items:structuredClone(d.items)}));let n=0;
+    loadLib().then(()=>{const taken={};for(const d of myDays()){const o=DOPT.find(x=>x[0]===d.o);if(!o||!o[2])continue;
+      const ex=new Set([...d.items,...(taken[d.o]||[])].filter(x=>x.ex.startsWith('x-')).map(x=>+x.ex.slice(2)));
+      const L=autoPick(REG.find(r=>r[0]===o[2]),d.items.length||PLV[lv][2],ex,lv,true);if(!L.length)continue;
+      P.custom??={};d.items=L.map(x=>{const id='x-'+x.k;P.custom[id]=x.n;LIB[id]??={n:x.n,lib:x.k};return{ex:id,kg:null,reps:L0[3],sets:L0[2],note:''}});(taken[d.o]??=[]).push(...d.items);delete S.drafts[d.id];n++}
+      saveProgram();rPlan();toast(n?'Hareketler değişti, kilolar son yaptığın değerlerden gelir':'Karıştırılacak bölge yok')});return}
+  if(b.id==='punshuf'){const P=S.program;for(const x of P.prevShuf||[]){const d=P.days.find(y=>y.id===x.id);if(d){d.items=x.items;delete S.drafts[d.id]}}delete P.prevShuf;saveProgram();rPlan();toast('Önceki hareketlere dönüldü');return}
   if(b.id==='pdel'){pdel=true;rPlan();return}
   if(b.id==='pdelno'){pdel=false;rPlan();return}
-  if(b.id==='pdelyes'){const P=S.program;for(const d of myDays())delete S.drafts[d.id];P.days=P.days.filter(d=>!d.mine);delete P.split;pdel=false;saveProgram();rPlan();toast('Program silindi');return}
+  if(b.id==='pdelyes'){const P=S.program;for(const d of myDays())delete S.drafts[d.id];P.days=P.days.filter(d=>!d.mine);delete P.split;delete P.prevShuf;pdel=false;saveProgram();rPlan();toast('Program silindi');return}
   if(b.id==='pcuredit'){plan={k:S.program.split||myDays().length,lv:S.program.lv||'o',days:myDays().map(d=>({o:d.o||null,items:d.items.map(i=>({ex:i.ex,n:exName(i.ex),sets:i.sets,reps:i.reps,kg:i.kg,note:i.note}))}))};pLv=plan.lv;rPlan();scrollTo(0,0);return}
   if(ds.pedit!=null){pedit=+ds.pedit;const d=plan.days[pedit];sel=d.items.map(x=>({id:x.ex,n:x.n}));reg=DOPT.find(o=>o[0]===d.o)?.[2]||'genel';hq='';hlimit=40;tab='hareket';render();scrollTo(0,0);return}
   if(b.id==='psave'){savePlan();return}
