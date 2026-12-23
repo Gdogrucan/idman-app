@@ -346,7 +346,7 @@ function rPlan(){const v=$('#view');if(!LIBX){header('Program','');v.innerHTML='
      .map(x=>`<button class="pk" data-pk="${x[0]}"><b>${x[1]}</b><span>${x[2]}</span></button>`).join('')+(myDays().length?'<button class="btn" id="pcancel" style="width:100%;margin-top:6px">Vazgeç</button>':'');return}
   const k=plan.k,ready=plan.days.every(d=>d.items.length);
   header(k==='b'?'Başlangıç programı':[3,4,5].includes(k)?k+' günlük program':'Programın',k==='b'?'Her idmanda bu turu yap. Hafif kiloyla başla.':'<b style="color:var(--acc)">2. adım</b> · Her gün için bir bölge seç, hareketler kendiliğinden gelir');
-  v.innerHTML=`<button class="btn sm" id="pback" style="margin-bottom:10px">← Gün sayısını değiştir</button>
+  v.innerHTML=`<button class="btn sm" id="pback" style="margin-bottom:10px;border:2px solid var(--acc);color:var(--acc);font-weight:700">← Gün sayısını değiştir</button>
    ${plan.days.map((d,i)=>`<div class="card pad pday"><div class="prow"><span class="num">${i+1}</span><b>${k==='b'?'Başlangıç turu':i+1+'. gün'}${d.o&&k!=='b'?' · '+esc(DOPT.find(o=>o[0]===d.o)?.[1]||''):''}</b></div>
      ${k==='b'?'':`<div class="ochips" role="group" aria-label="${i+1}. gün bölgesi">${DOPT.map(o=>`<button data-popt="${i}" data-o="${o[0]}" aria-pressed="${o[0]===d.o}">${o[1]}</button>`).join('')}</div>`}
      ${d.items.length?`<ol class="plist">${d.items.map(x=>`<li>${esc(x.n)}</li>`).join('')}</ol><button class="btn sm" data-pedit="${i}">Hareketleri değiştir</button>`:'<p class="hint" style="margin:6px 0 0">Bölge seçince hareketler burada görünür.</p>'}</div>`).join('')}
