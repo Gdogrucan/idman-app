@@ -67,8 +67,9 @@ main{padding:14px 12px}
 .hint{font-size:13px;color:var(--mute)}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 nav div{display:flex;max-width:680px;width:100%}
-nav button{flex:1;min-height:60px;border:0;background:none;font-weight:600;color:var(--mute);font-size:15px}
-nav button[aria-current=page]{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+nav div{gap:6px;padding:6px 8px}
+nav button{flex:1;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-weight:600;color:var(--ink);font-size:15px}
+nav button[aria-current=page]{color:#fff;background:var(--acc);border-color:var(--acc)}
 dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#000a}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
@@ -191,9 +192,10 @@ let LIBX=null,libP=null;
 const tst=k=>`background-image:url(t/${k>>6}.jpg);background-position:${(k%64%8)/7*100}% ${Math.floor(k%64/8)/7*100}%`;
 const bst=(k,f)=>`background-image:url(b/${k>>4}.jpg);background-position:${((k%16%4)*2+f)/7*100}% ${Math.floor(k%16/4)/3*100}%`;
 const loadLib=()=>libP||(libP=fetch('library.json').then(r=>r.json()).then(d=>{LIBX=d;return d}).catch(e=>{libP=null;throw e}));
-const DOW=[{id:'sal',n:'Salı',d:2},{id:'per',n:'Perşembe',d:4},{id:'cmt',n:'Cumartesi',d:6},{id:'paz',n:'Pazar',d:0}];
+const DOW=[{id:'pzt',n:'Pazartesi',d:1},{id:'sal',n:'Salı',d:2},{id:'car',n:'Çarşamba',d:3},{id:'per',n:'Perşembe',d:4},{id:'cum',n:'Cuma',d:5},{id:'cmt',n:'Cumartesi',d:6},{id:'paz',n:'Pazar',d:0}];
+const MYDAYS=['sal','per','cmt','paz'];
 const BASE=[['chest-press',40,10],['lat-pulldown',40,10],['seated-row',40,10],['shoulder-press',20,9,'Son sefer toplam 27 tekrar, hedef 28 ve üstü.'],['reverse-pec-deck',40,10],['rope-pushdown',15,10],['face-pull',20,10],['lateral-raise',15,10,'Ağrı yoksa 20 kg\'a çık, ağrı varsa atla.'],['back-extension',10,10],['ab-machine',25,10]];
-const defProgram=()=>({v:1,days:DOW.map(d=>({id:d.id,n:d.n,d:d.d,items:BASE.map(b=>({ex:b[0],kg:b[1],reps:b[2],sets:3,note:b[3]||''}))}))});
+const defProgram=()=>({v:1,days:DOW.map(d=>({id:d.id,n:d.n,d:d.d,items:!MYDAYS.includes(d.id)?[]:BASE.map(b=>({ex:b[0],kg:b[1],reps:b[2],sets:3,note:b[3]||''}))}))});
 const MKEYS=[['kg','Kilo','kg'],['fatKg','Yağ kütlesi','kg'],['musKg','İskelet kası','kg'],['fatPct','Yağ oranı','%'],['trunk','Gövde yağı','%'],['waist','Bel çevresi','cm']];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -214,7 +216,7 @@ try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o&&o.program)S=Objec
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 let tab='idman',open=null,mFilter='all',hEx=null,hMetric='kg',hState='aç',editMode=false,newM=null;
 const t0=new Date().getDay();
-let day=(DOW.find(d=>d.d===t0)||DOW.slice().sort((a,b)=>((a.d-t0+7)%7)-((b.d-t0+7)%7))[0]).id;
+let day=DOW.find(d=>d.d===t0).id;
 
 // ---------- db sync ----------
 let db=null,uidv=null,dbState='yerel';
@@ -254,6 +256,8 @@ function paintSync(){const el=$('#sync');if(el)el.textContent=db?(dbState==='kay
 })();
 
 // ---------- helpers ----------
+function ensureDays(){const P=S.program;for(const d of DOW)if(!P.days.some(x=>x.id===d.id))P.days.push({id:d.id,n:d.n,d:d.d,items:[]});
+  const ord=x=>x.mine?100:(x.d+6)%7;P.days.sort((a,b)=>ord(a)-ord(b))}
 const dayObj=()=>S.program.days.find(d=>d.id===day)||S.program.days[0];
 const wList=()=>Object.values(S.workouts).sort((a,b)=>(a.date+a.t).localeCompare(b.date+b.t));
 function lastFor(ex,beforeDate){const L=wList().filter(w=>w.date<=(beforeDate||'9999')).reverse();for(const w of L){const e=w.ex.find(x=>x.id===ex);if(e&&e.sets.some(s=>s.done))return {date:w.date,sets:e.sets.filter(s=>s.done)}}return null}
@@ -270,6 +274,7 @@ function draft(){const D=dayObj();let dr=S.drafts[D.id];
 
 // ---------- render ----------
 function render(){
+  ensureDays();
   {const r=$('#rest');if(r)r.style.display=tab==='idman'?'':'none'}
   for(const [k,n] of Object.entries(S.program.custom||{}))if(!LIB[k])LIB[k]=k.startsWith('x-')?{n,lib:+k.slice(2)}:{n,custom:1};
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));
@@ -287,6 +292,10 @@ function rIdman(){
   paintSync();
   document.querySelector('.days [aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'});
   if(editMode){rEdit(D);return}
+  if(!D.items.length){const others=S.program.days.filter(x=>x.items.length);
+    $('#view').innerHTML=`<div class="card pad"><h2 class="sec" style="margin-top:0">${esc(D.n)}: dinlenme günü</h2><p class="hint">Bu güne henüz idman koymadın. Dinlenebilir ya da bir idman ekleyebilirsin.</p>
+     <div class="row"><button class="btn pri" data-tab="hareket">İdman oluştur</button></div>
+     ${others.length?`<div class="fg" style="margin-top:14px"><label for="cpfrom">Başka günün idmanını buraya kopyala</label><select id="cpfrom"><option value="">Seç…</option>${others.map(x=>`<option value="${esc(x.id)}">${esc(x.n)} (${x.items.length} hareket)</option>`).join('')}</select></div>`:''}</div>`;return}
   $('#view').innerHTML=dr.ex.map((e,i)=>{const it=D.items[i],all=e.sets.every(s=>s.done),L=lastFor(e.id),isO=open===e.id,best=bestKg(e.id),isPR=s=>s.done&&best!=null&&num(s.kg)>best,ln=lastNote(e.id);
     return `<div class="card${all?' all':''}" data-ex="${esc(e.id)}">
     <button class="exh" data-open="${esc(e.id)}" aria-expanded="${isO}"><span class="num">${all?'✓':i+1}</span>
@@ -338,7 +347,7 @@ function rOlcum(){
    ${L.map(x=>`<tr><td>${esc(fmtD(x.date))} ${esc(x.t)}</td><td>${esc(x.st==='aç'?'Aç':'Tok')}</td>${MKEYS.map(([k])=>`<td>${esc(nf(x[k]))}</td>`).join('')}<td><button class="del" data-dm="${esc(x.id)}" aria-label="Sil">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="pad hint">Henüz ölçüm yok.</p>'}</div>`;
 }
 
-let hq='',reg=null,hlimit=40,sel=[],lv='b',preName='',preCfg=null;// sel: [{id,n}]
+let target=null;let hq='',reg=null,hlimit=40,sel=[],lv='b',preName='',preCfg=null;// sel: [{id,n}]
 const isSel=id=>sel.some(x=>x.id===id);
 const rank=d=>({machine:0,cable:0,barbell:1,dumbbell:1}[d.eq]??2);
 function rHareket(){
@@ -362,7 +371,7 @@ function rHareket(){
     $('#view').innerHTML=`<button class="btn sm" id="back" style="margin-bottom:10px">← Bölgeler</button><div class="card pad"><p style="margin-top:0">Listede olmayan bir hareketi kendin yaz.</p><form id="freeform" class="row" style="margin:0"><input class="srch" id="freen" placeholder="Örn. Hip thrust makinesi" style="flex:1" aria-label="Hareket adı"><button class="btn pri">Ekle</button></form></div>
      ${mine.length?`<div class="card">${mine.map(x=>`<div class="li sl"><span class="num">✓</span><b>${esc(x.n)}</b><button class="del" data-unsel="${esc(x.id)}" aria-label="Çıkar">✕</button></div>`).join('')}</div>`:''}${bar}`;
   }else{
-    $('#view').innerHTML=`<button class="btn sm" id="back" style="margin-bottom:10px">← Bölgeler</button>
+    $('#view').innerHTML=`<div class="row" style="margin:0 0 10px"><button class="btn sm" id="back">← Bölgeler</button><button class="btn sm pri" id="auto">Otomatik seç (6 hareket)</button></div>
      <input class="srch" id="hq" type="search" placeholder="${esc(R[1])} içinde ara" value="${esc(hq)}" aria-label="Ara"><div class="card" id="hlist" style="margin-top:10px"><p class="pad hint">Yükleniyor…</p></div>${bar}`;
     loadLib().then(drawLib);
   }
@@ -385,7 +394,8 @@ function drawLib(){const el=reg?$('#hlist'):$('#hres');if(!el||!LIBX)return;cons
 function applyPre(i){loadLib().then(()=>{const p=PRE[i],L=LV.find(l=>l[0]===lv);sel=p[1][lv].map(k=>({id:'x-'+k,n:LIBX[k].n}));preName=p[0]+' · '+L[1];preCfg={sets:L[2],reps:L[3]};if(tab==='hareket'&&!reg)rHareket()})}
 function makeWorkout(){const dlg=$('#dlg'),c=preCfg||{sets:3,reps:10};
   dlg.innerHTML=`<div class="dh"><h2>İdmanı oluştur</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
-  <form class="dbody" id="mkform"><div class="fg"><label for="mkname">İdmanın adı</label><input id="mkname" value="${esc(preName||'İdman '+(S.program.days.filter(d=>d.mine).length+1))}"></div>
+  <form class="dbody" id="mkform"><div class="fg"><label for="mkwhere">Nereye</label><select id="mkwhere"><option value="">Yeni idman (adıyla)</option>${S.program.days.filter(d=>!d.mine).map(d=>`<option value="${esc(d.id)}"${target===d.id?' selected':''}>${esc(d.n)}${d.items.length?' (mevcut idmanın yerine)':''}</option>`).join('')}</select></div>
+  <div class="fg" style="margin-top:10px"><label for="mkname">İdmanın adı</label><input id="mkname" value="${esc(preName||'İdman '+(S.program.days.filter(d=>d.mine).length+1))}"></div>
   <p class="hint">${sel.length} hareket, her biri ${c.sets} set × ${c.reps} tekrar. Kiloları idmanda girersin, sonra hep son değerlerin gelir.</p><button class="btn pri big">Oluştur ve başla</button></form>`;
   dlg.showModal();}
 function chart(pts,unit){ // pts [{x:label,y}]
@@ -467,7 +477,7 @@ let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 
 // ---------- events ----------
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-open]');if(!b)return;const ds=b.dataset;
-  if(ds.tab){if(ds.tab==='hareket'&&tab==='hareket')reg=null;tab=ds.tab;editMode=false;render();scrollTo(0,0);return}
+  if(ds.tab){if(ds.tab==='hareket'&&tab==='idman'&&!dayObj().items.length)target=day;if(ds.tab==='hareket'&&tab==='hareket')reg=null;tab=ds.tab;editMode=false;render();scrollTo(0,0);return}
   if(ds.day){day=ds.day;open=null;render();return}
   if(ds.open){open=open===ds.open?null:ds.open;render();if(open)document.querySelector(`[data-ex="${CSS.escape(open)}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'});return}
   if(ds.tick!=null){const card=b.closest('[data-ex]'),dr=draft(),ex=dr.ex.find(x=>x.id===card.dataset.ex),s=ex.sets[+ds.tick];
@@ -484,6 +494,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
     const row=b.closest('.li');row.classList.toggle('on',isSel(id));row.querySelector('.ck').setAttribute('aria-pressed',isSel(id));
     const ok=$('#regok')||$('#mk');if(ok){ok.textContent=(reg?'Tamam':'İdmanı oluştur')+(sel.length?(reg?' · '+sel.length+' hareket seçili':' ('+sel.length+' hareket)'):'');ok.disabled=!reg&&!sel.length}return}
   if(ds.reg){reg=ds.reg;hq='';hlimit=40;rHareket();scrollTo(0,0);return}
+  if(b.id==='auto'){const R=REG.find(r=>r[0]===reg),popular=new Set(PRE.flatMap(p=>Object.values(p[1]).flat()));
+    const L=LIBX.filter(d=>inReg(d,R)&&d.im&&!isSel('x-'+d.k)).sort((a,c)=>(popular.has(c.k)-popular.has(a.k))||(rank(a)-rank(c))||((a.lv==='beginner'?0:1)-(c.lv==='beginner'?0:1)));
+    L.slice(0,6).forEach(d=>sel.push({id:'x-'+d.k,n:d.n}));toast(Math.min(6,L.length)+' hareket seçildi, istemediğini çıkar');drawLib();const ok=$('#regok');if(ok)ok.textContent='Tamam · '+sel.length+' hareket seçili';return}
   if(b.id==='regok'||b.id==='back'){reg=null;hq='';rHareket();scrollTo(0,0);return}
   if(ds.unsel){sel=sel.filter(x=>x.id!==ds.unsel);rHareket();return}
   if(ds.lv){lv=ds.lv;if(preName){const i=PRE.findIndex(p=>preName.startsWith(p[0]+' ·'));if(i>=0)applyPre(i)}rHareket();return}
@@ -535,6 +548,7 @@ document.addEventListener('input',e=>{const el=e.target;
 document.addEventListener('change',e=>{const el=e.target;
   if(el.id==='addex'){if(el.value==='__new'){$('#newwrap').hidden=false;$('#newex').focus();return}if(el.value){dayObj().items.push({ex:el.value,kg:null,reps:10,sets:3,note:''});saveProgram();render()}return}
   if(el.id==='newex'&&el.value.trim()){const n=el.value.trim(),id='u-'+n.toLowerCase().replace(/[^a-z0-9ğüşöçı]+/g,'-');if(!LIB[id])LIB[id]={n,custom:1};(S.program.custom??={})[id]=n;dayObj().items.push({ex:id,kg:null,reps:10,sets:3,note:''});saveProgram();render();return}
+  if(el.id==='cpfrom'&&el.value){const src=S.program.days.find(x=>x.id===el.value);dayObj().items=structuredClone(src.items);saveProgram();render();toast(src.n+' idmanı kopyalandı');return}
   if(el.id==='hex'){hEx=el.value;rGecmis();return}
   if(el.id==='hm'){hMetric=el.value;rGecmis();return}
 });
@@ -542,8 +556,9 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='freeform'){e.preventDefault();const n=$('#freen').value.trim();if(!n)return;const id='u-'+n.toLowerCase().replace(/[^a-z0-9ğüşöçı]+/g,'-');if(!isSel(id))sel.push({id,n});rHareket();$('#freen')?.focus();return}
   if(e.target.id==='mkform'){e.preventDefault();const n=$('#mkname').value.trim()||'İdman';const id='w-'+uid(),c=preCfg||{sets:3,reps:10};
     S.program.custom??={};sel.forEach(x=>{S.program.custom[x.id]=x.n;LIB[x.id]??=x.id.startsWith('x-')?{n:x.n,lib:+x.id.slice(2)}:{n:x.n,custom:1}});
-    S.program.days.push({id,n,mine:1,items:sel.map(x=>({ex:x.id,kg:null,reps:c.reps,sets:c.sets,note:''}))});
-    saveProgram();sel=[];preName='';preCfg=null;reg=null;day=id;tab='idman';open=sel[0]?.id||null;$('#dlg').close();render();scrollTo(0,0);toast('İdman oluşturuldu');return}
+    const items=sel.map(x=>({ex:x.id,kg:null,reps:c.reps,sets:c.sets,note:''})),wh=$('#mkwhere').value;let dest=id;
+    if(wh){S.program.days.find(d=>d.id===wh).items=items;delete S.drafts[wh];dest=wh}else S.program.days.push({id,n,mine:1,items});
+    saveProgram();sel=[];preName='';preCfg=null;reg=null;target=null;day=dest;tab='idman';open=sel[0]?.id||null;$('#dlg').close();render();scrollTo(0,0);toast('İdman oluşturuldu');return}
   if(e.target.id!=='mform')return;e.preventDefault();
   const m={id:uid(),date:newM.date||today(),t:newM.t||nowT(),st:newM.st};let any=false;MKEYS.forEach(([k])=>{const v=num(newM[k]);if(v!=null){m[k]=v;any=true}});
   if(!any){toast('En az bir değer gir');return}S.measures[m.id]=m;saveMeasure(m);newM=null;toast('Ölçüm kaydedildi');rOlcum()});
