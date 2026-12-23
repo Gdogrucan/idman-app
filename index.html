@@ -30,6 +30,7 @@ header .sub{color:#b9b9b2;font-size:15px;margin-top:4px}
 .days{display:flex;gap:8px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
 .days button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #3a3a3a;background:transparent;color:#f4f4f0;font-weight:600}
 .days button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.mode{display:flex;gap:6px;margin-top:12px}.mode button{flex:1;min-height:40px;border-radius:10px;border:1.5px solid #3a3a3a;background:transparent;color:#cfcfc8;font-weight:600;font-size:14px}.mode button[aria-pressed=true]{background:#f4f4f0;color:#141414;border-color:#f4f4f0}
 .prog{height:8px;background:#333;border-radius:4px;margin-top:14px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
 .progt{display:flex;justify-content:space-between;font-size:14px;color:#b9b9b2;margin-top:6px}
@@ -217,6 +218,7 @@ const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 let tab='idman',open=null,mFilter='all',hEx=null,hMetric='kg',hState='aç',editMode=false,newM=null;
 const t0=new Date().getDay();
 let day=DOW.find(d=>d.d===t0).id;
+if(S.program.mode==='program'){const nd=(()=>{try{return nextMyDay()}catch(e){return null}})();if(nd)day=nd}
 
 // ---------- db sync ----------
 let db=null,uidv=null,dbState='yerel';
@@ -256,8 +258,12 @@ function paintSync(){const el=$('#sync');if(el)el.textContent=db?(dbState==='kay
 })();
 
 // ---------- helpers ----------
+const isProg=()=>S.program.mode==='program';
+const myDays=()=>S.program.days.filter(d=>d.mine);
+function nextMyDay(){const M=myDays();if(!M.length)return null;const last=wList().reverse().find(w=>M.some(d=>d.id===w.day));if(!last)return M[0].id;const i=M.findIndex(d=>d.id===last.day);return M[(i+1)%M.length].id}
 function ensureDays(){const P=S.program;for(const d of DOW)if(!P.days.some(x=>x.id===d.id))P.days.push({id:d.id,n:d.n,d:d.d,items:[]});
-  const ord=x=>x.mine?100:(x.d+6)%7;P.days.sort((a,b)=>ord(a)-ord(b))}
+  const W=P.days.filter(x=>!x.mine).sort((a,b)=>(a.d+6)%7-(b.d+6)%7),M=P.days.filter(x=>x.mine);P.days=[...W,...M]}
+function fixDay(){const vis=isProg()?myDays():S.program.days.filter(d=>!d.mine);if(vis.length&&!vis.some(d=>d.id===day))day=isProg()?(nextMyDay()||vis[0].id):(DOW.find(d=>d.d===new Date().getDay()).id)}
 const dayObj=()=>S.program.days.find(d=>d.id===day)||S.program.days[0];
 const wList=()=>Object.values(S.workouts).sort((a,b)=>(a.date+a.t).localeCompare(b.date+b.t));
 function lastFor(ex,beforeDate){const L=wList().filter(w=>w.date<=(beforeDate||'9999')).reverse();for(const w of L){const e=w.ex.find(x=>x.id===ex);if(e&&e.sets.some(s=>s.done))return {date:w.date,sets:e.sets.filter(s=>s.done)}}return null}
@@ -274,7 +280,7 @@ function draft(){const D=dayObj();let dr=S.drafts[D.id];
 
 // ---------- render ----------
 function render(){
-  ensureDays();
+  ensureDays();fixDay();
   {const r=$('#rest');if(r)r.style.display=tab==='idman'?'':'none'}
   for(const [k,n] of Object.entries(S.program.custom||{}))if(!LIB[k])LIB[k]=k.startsWith('x-')?{n,lib:+k.slice(2)}:{n,custom:1};
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));
@@ -287,10 +293,15 @@ function rIdman(){
   const total=dr.ex.reduce((a,e)=>a+e.sets.length,0),dn=dr.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);
   const saved=Object.values(S.workouts).some(w=>w.day===D.id&&w.date===today());
   header('Günün idmanı',esc(fmtDL(dr.date))+(saved?' · <b style="color:var(--acc)">Bugün kaydedildi</b>':'')+' <span class="sync" id="sync"></span>',
-   `<div class="days" role="group" aria-label="Gün">${S.program.days.map(d=>`<button data-day="${esc(d.id)}" aria-pressed="${d.id===D.id}">${esc(d.n)}</button>`).join('')}</div>
+   `<div class="mode" role="group" aria-label="Görünüm"><button data-mode="hafta" aria-pressed="${!isProg()}">Haftanın günleri</button><button data-mode="program" aria-pressed="${isProg()}">Kendi programım</button></div>
+    <div class="days" role="group" aria-label="Gün">${(isProg()?myDays():S.program.days.filter(d=>!d.mine)).map((d,i)=>`<button data-day="${esc(d.id)}" aria-pressed="${d.id===D.id}">${isProg()?(i+1)+'. ':''}${esc(d.n)}</button>`).join('')}${isProg()?'<button data-newday>+ Gün ekle</button>':''}</div>
     <div class="prog"><i style="width:${total?dn/total*100:0}%"></i></div><div class="progt"><span>${dn} / ${total} set</span><span>${dr.ex.filter(e=>e.sets.every(s=>s.done)).length} / ${dr.ex.length} hareket</span></div>`);
   paintSync();
   document.querySelector('.days [aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'});
+  if(isProg()&&!myDays().length){$('#view').innerHTML=`<div class="card pad"><h2 class="sec" style="margin-top:0">Kendi programını kur</h2>
+    <p>Haftanın günlerine bağlı kalmadan kendi bölünmüş programını kurabilirsin. Örneğin 1. gün Üst vücut, 2. gün Alt vücut, 3. gün Üst vücut, 4. gün Alt vücut.</p>
+    <ol><li>"Gün ekle"ye bas, hareketleri seç.</li><li>"İdmanı oluştur"da günün adını yaz (örn. Üst vücut).</li><li>Diğer günler için tekrarla. Sıradaki gün otomatik açılır.</li></ol>
+    <button class="btn pri big" data-newday>+ İlk günü ekle</button></div>`;return}
   if(editMode){rEdit(D);return}
   if(!D.items.length){const others=S.program.days.filter(x=>x.items.length);
     $('#view').innerHTML=`<div class="card pad"><h2 class="sec" style="margin-top:0">${esc(D.n)}: dinlenme günü</h2><p class="hint">Bu güne henüz idman koymadın. Dinlenebilir ya da bir idman ekleyebilirsin.</p>
@@ -320,6 +331,7 @@ function rIdman(){
 }
 function rEdit(D){
   $('#view').innerHTML=`<div class="card pad"><h2 class="sec" style="margin-top:0">${esc(D.n)} programı</h2>
+  ${D.mine?`<div class="fg" style="margin-bottom:10px"><label for="dname">Günün adı</label><input id="dname" value="${esc(D.n)}"></div><div class="row" style="margin:0 0 10px"><button class="btn sm" data-mvday="-1">← Öne al</button><button class="btn sm" data-mvday="1">Sona doğru →</button></div>`:''}
   <p class="hint">Başlangıç kilosu ve tekrarı, hareketi hiç kaydetmediysen kullanılır.</p>
   <div class="ed" style="border:0"><span class="hint">Hareket</span><span class="hint">kg</span><span class="hint">tekrar</span><span></span></div>
   ${D.items.map((it,i)=>`<div class="ed" data-i="${i}"><span><b>${esc(exName(it.ex))}</b><br><span class="hint">${it.sets} set</span></span>
@@ -394,8 +406,8 @@ function drawLib(){const el=reg?$('#hlist'):$('#hres');if(!el||!LIBX)return;cons
 function applyPre(i){loadLib().then(()=>{const p=PRE[i],L=LV.find(l=>l[0]===lv);sel=p[1][lv].map(k=>({id:'x-'+k,n:LIBX[k].n}));preName=p[0]+' · '+L[1];preCfg={sets:L[2],reps:L[3]};if(tab==='hareket'&&!reg)rHareket()})}
 function makeWorkout(){const dlg=$('#dlg'),c=preCfg||{sets:3,reps:10};
   dlg.innerHTML=`<div class="dh"><h2>İdmanı oluştur</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
-  <form class="dbody" id="mkform"><div class="fg"><label for="mkwhere">Nereye</label><select id="mkwhere"><option value="">Yeni idman (adıyla)</option>${S.program.days.filter(d=>!d.mine).map(d=>`<option value="${esc(d.id)}"${target===d.id?' selected':''}>${esc(d.n)}${d.items.length?' (mevcut idmanın yerine)':''}</option>`).join('')}</select></div>
-  <div class="fg" style="margin-top:10px"><label for="mkname">İdmanın adı</label><input id="mkname" value="${esc(preName||'İdman '+(S.program.days.filter(d=>d.mine).length+1))}"></div>
+  <form class="dbody" id="mkform"><div class="fg"><label for="mkwhere">Nereye</label><select id="mkwhere"><option value=""${target==='__new'||(!target&&isProg())?' selected':''}>Programıma yeni gün (adını sen ver)</option>${S.program.days.filter(d=>!d.mine).map(d=>`<option value="${esc(d.id)}"${target===d.id?' selected':''}>${esc(d.n)}${d.items.length?' (mevcut idmanın yerine)':''}</option>`).join('')}</select></div>
+  <div class="fg" style="margin-top:10px"><label for="mkname">Günün adı</label><input id="mkname" placeholder="örn. Üst vücut" value="${esc(preName||'')}"></div>
   <p class="hint">${sel.length} hareket, her biri ${c.sets} set × ${c.reps} tekrar. Kiloları idmanda girersin, sonra hep son değerlerin gelir.</p><button class="btn pri big">Oluştur ve başla</button></form>`;
   dlg.showModal();}
 function chart(pts,unit){ // pts [{x:label,y}]
@@ -478,6 +490,8 @@ let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 // ---------- events ----------
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-open]');if(!b)return;const ds=b.dataset;
   if(ds.tab){if(ds.tab==='hareket'&&tab==='idman'&&!dayObj().items.length)target=day;if(ds.tab==='hareket'&&tab==='hareket')reg=null;tab=ds.tab;editMode=false;render();scrollTo(0,0);return}
+  if(ds.mode){S.program.mode=ds.mode;day=ds.mode==='program'?(nextMyDay()||day):DOW.find(d=>d.d===new Date().getDay()).id;open=null;editMode=false;saveProgram();render();return}
+  if(b.hasAttribute('data-newday')){target='__new';sel=[];preName='';preCfg=null;reg=null;tab='hareket';render();scrollTo(0,0);return}
   if(ds.day){day=ds.day;open=null;render();return}
   if(ds.open){open=open===ds.open?null:ds.open;render();if(open)document.querySelector(`[data-ex="${CSS.escape(open)}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'});return}
   if(ds.tick!=null){const card=b.closest('[data-ex]'),dr=draft(),ex=dr.ex.find(x=>x.id===card.dataset.ex),s=ex.sets[+ds.tick];
@@ -514,6 +528,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
     S.workouts[w.id]=w;saveWorkout(w);delete S.drafts[day];saveDraft();open=null;toast('İdman kaydedildi');render();return}
   if(b.id==='reset'){delete S.drafts[day];saveDraft();open=null;render();toast('Bugün sıfırlandı');return}
   if(b.id==='edit'){editMode=true;render();return}
+  if(ds.mvday){const M=S.program.days,i=M.indexOf(dayObj()),d=+ds.mvday;let j=i+d;while(M[j]&&!M[j].mine)j+=d;if(M[j]){[M[i],M[j]]=[M[j],M[i]];saveProgram();render()}return}
   if(b.id==='editdone'){editMode=false;saveProgram();render();return}
   if(ds.rm!=null){const D=dayObj();D.items.splice(+ds.rm,1);saveProgram();render();return}
   if(ds.up!=null){const D=dayObj(),i=+ds.up;if(i>0){[D.items[i-1],D.items[i]]=[D.items[i],D.items[i-1]];saveProgram();render()}return}
@@ -540,6 +555,7 @@ document.addEventListener('input',e=>{const el=e.target;
     for(let k=j+1;k<ex.sets.length;k++)if(!ex.sets[k].done){ex.sets[k][el.dataset.f]=el.value;const o=card.querySelector(`[data-set="${k}"] [data-f="${el.dataset.f}"]`);if(o)o.value=el.value}
     const chips=card.querySelectorAll('.chip');ex.sets.forEach((s,i)=>chips[i]&&(chips[i].textContent=(nf(s.kg)||'–')+'×'+(nf(s.reps)||'–')));saveDraft();return}
   if(el.dataset.note!=null){const ex=draft().ex.find(x=>x.id===el.closest('[data-ex]').dataset.ex);ex.note=el.value;saveDraft();return}
+  if(el.id==='dname'){dayObj().n=el.value;saveLocal();return}
   if(el.dataset.e){const i=+el.closest('[data-i]').dataset.i;dayObj().items[i][el.dataset.e]=num(el.value);saveLocal();return}
   if(el.dataset.m){newM[el.dataset.m]=el.value;return}
   if(el.id==='hq'){hq=el.value;hlimit=40;drawLib();return}
@@ -554,10 +570,10 @@ document.addEventListener('change',e=>{const el=e.target;
 });
 document.addEventListener('submit',e=>{
   if(e.target.id==='freeform'){e.preventDefault();const n=$('#freen').value.trim();if(!n)return;const id='u-'+n.toLowerCase().replace(/[^a-z0-9ğüşöçı]+/g,'-');if(!isSel(id))sel.push({id,n});rHareket();$('#freen')?.focus();return}
-  if(e.target.id==='mkform'){e.preventDefault();const n=$('#mkname').value.trim()||'İdman';const id='w-'+uid(),c=preCfg||{sets:3,reps:10};
+  if(e.target.id==='mkform'){e.preventDefault();const n=$('#mkname').value.trim()||('Gün '+(myDays().length+1));const id='w-'+uid(),c=preCfg||{sets:3,reps:10};
     S.program.custom??={};sel.forEach(x=>{S.program.custom[x.id]=x.n;LIB[x.id]??=x.id.startsWith('x-')?{n:x.n,lib:+x.id.slice(2)}:{n:x.n,custom:1}});
     const items=sel.map(x=>({ex:x.id,kg:null,reps:c.reps,sets:c.sets,note:''})),wh=$('#mkwhere').value;let dest=id;
-    if(wh){S.program.days.find(d=>d.id===wh).items=items;delete S.drafts[wh];dest=wh}else S.program.days.push({id,n,mine:1,items});
+    if(wh){S.program.days.find(d=>d.id===wh).items=items;delete S.drafts[wh];dest=wh;S.program.mode='hafta'}else{S.program.days.push({id,n,mine:1,items});S.program.mode='program'}
     saveProgram();sel=[];preName='';preCfg=null;reg=null;target=null;day=dest;tab='idman';open=sel[0]?.id||null;$('#dlg').close();render();scrollTo(0,0);toast('İdman oluşturuldu');return}
   if(e.target.id!=='mform')return;e.preventDefault();
   const m={id:uid(),date:newM.date||today(),t:newM.t||nowT(),st:newM.st};let any=false;MKEYS.forEach(([k])=>{const v=num(newM[k]);if(v!=null){m[k]=v;any=true}});
