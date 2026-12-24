@@ -31,6 +31,7 @@ header .sub{color:#b9b9b2;font-size:15px;margin-top:4px}
 .days button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #3a3a3a;background:transparent;color:#f4f4f0;font-weight:600}
 .days button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
 .pday{margin-bottom:10px}.pday .num{flex:none}.pcur{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:transparent;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;margin-top:8px}.pcur .row{flex-wrap:wrap}.pcur span{font-size:13px;color:var(--mute)}.pcur b{font-size:15px}.pcur i{font-style:normal;color:var(--acc);font-weight:700;font-size:14px;margin-top:4px}
+.alts{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.alts h3{margin:0 0 2px;font-size:17px}.alt{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.alt .th{flex:none}.alt .an{flex:1;min-width:0;line-height:1.25}.alt .an b{display:block;font-size:15px}.lang{margin:10px 0 4px}.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pk{display:block;width:100%;text-align:left;background:var(--card,#fff);border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px}.pk b{display:block;font-size:20px}.pk span{color:var(--mute);font-size:14px}.ochips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ochips button{border:1.5px solid var(--line);border-radius:20px;padding:7px 12px;background:var(--bg);font-size:14px;font-weight:600}.ochips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.prow{display:flex;align-items:center;gap:10px;margin-bottom:6px}.prow b{min-width:52px}.prow select{flex:1;height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;padding:0 10px}.plist{margin:4px 0 8px;padding-left:22px;font-size:14px;color:var(--ink)}.plist li{margin:2px 0}
 .mode{display:flex;gap:6px;margin-top:12px}.mode button{flex:1;min-height:40px;border-radius:10px;border:1.5px solid #3a3a3a;background:transparent;color:#cfcfc8;font-weight:600;font-size:14px}.mode button[aria-pressed=true]{background:#f4f4f0;color:#141414;border-color:#f4f4f0}
 .prog{height:8px;background:#333;border-radius:4px;margin-top:14px;overflow:hidden}
@@ -494,21 +495,33 @@ function rGecmis(){
 
 // ---------- show exercise ----------
 let animT=null;
-async function showLib(k,addable){const dlg=$('#dlg');let d;try{d=(await loadLib())[k]}catch(e){toast('Kütüphane yüklenemedi');return}
+let TRS=null;const loadTrs=()=>TRS?Promise.resolve(TRS):fetch('trs.json').then(r=>r.json()).then(d=>TRS=d).catch(()=>TRS={});
+const lang=()=>S.program.lang||((navigator.language||'').toLowerCase().startsWith('tr')?'tr':'en');
+const CUR2M={'chest-press':'chest','lat-pulldown':'lats','seated-row':'middle back','shoulder-press':'shoulders','reverse-pec-deck':'shoulders','rope-pushdown':'triceps','face-pull':'shoulders','lateral-raise':'shoulders','back-extension':'lower back','ab-machine':'abdominals','reverse-fly-db':'shoulders'};
+let lastShow=null;
+function altHTML(id){if(!LIBX)return'';const cur=id.startsWith('x-')?LIBX[+id.slice(2)]:null,m=cur?cur.m[0]:CUR2M[id];if(!m)return'';
+  const inDay=new Set(dayObj().items.map(i=>i.ex)),eqs=new Set(cur?[cur.eq]:[]),out=[];
+  const L=LIBX.filter(d=>d.im&&d.m[0]===m&&d.c!=='stretching'&&d.c!=='cardio'&&!inDay.has('x-'+d.k)).sort((a,b)=>(rank(a)-rank(b))||((a.lv==='beginner'?0:1)-(b.lv==='beginner'?0:1)));
+  for(const d of L){if(out.length>=4)break;if(!eqs.has(d.eq)){out.push(d);eqs.add(d.eq)}}for(const d of L){if(out.length>=4)break;if(!out.includes(d))out.push(d)}
+  if(!out.length)return'';
+  return `<div class="alts"><h3>Makine doluysa ya da yoksa</h3><p class="hint" style="margin:0 0 4px">Aynı kası çalıştırır. Dokununca idmandaki hareket değişir.</p>${out.map(d=>`<div class="alt"><span class="th" style="${tst(d.k)}"></span><span class="an"><b>${esc(d.n)}</b><span class="hint">${esc(EQ[d.eq]||d.eq||'')}</span></span><button class="btn sm pri" data-swap="${d.k}" data-from="${esc(id)}">Değiştir</button></div>`).join('')}</div>`}
+const langSeg=()=>`<div class="seg lang" role="group" aria-label="Anlatım dili"><button class="btn sm" data-lang="tr" aria-pressed="${lang()==='tr'}">Türkçe</button><button class="btn sm" data-lang="en" aria-pressed="${lang()==='en'}">English</button></div>`;
+async function showLib(k,addable,swap){lastShow=()=>showLib(k,addable,swap);await loadTrs();const dlg=$('#dlg');let d;try{d=(await loadLib())[k]}catch(e){toast('Kütüphane yüklenemedi');return}
   const id='x-'+k;
   dlg.innerHTML=`<div class="dh"><h2>${esc(nm(d))}${TR[d.k]?`<small style="display:block;font:400 14px Barlow,sans-serif;color:var(--mute)">${esc(d.n)}</small>`:''}</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
    ${d.im?`<div class="pics"><div class="fr bg" role="img" aria-label="${esc(d.n)} başlangıç" style="${bst(k,0)}"></div><div class="fr bg" role="img" aria-label="${esc(d.n)} bitiş" style="${bst(k,1)};opacity:0"></div><span class="lab">Başlangıç</span></div>
    ${d.im>1?`<div class="seg"><button class="btn sm" data-ph="0">Başlangıç</button><button class="btn sm" data-ph="1">Bitiş</button><button class="btn sm" data-ph="play">Oynat</button></div>`:''}`:''}
    <div class="dbody"><div class="mus">Çalışan kaslar: ${esc(d.m.map(m=>MUS[m]||m).join(', '))}${d.m2.length?' · yardımcı: '+esc(d.m2.map(m=>MUS[m]||m).join(', ')):''}</div><div class="hint">Ekipman: ${esc(EQ[d.eq]||d.eq||'-')}</div>
-   ${d.s.length?`<div class="hint" style="margin-top:8px">Adımlar (İngilizce)</div><ol>${d.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
+   ${d.s.length?`${langSeg()}${lang()==='tr'&&!TRS[k]?'<div class="hint">Bu hareketin Türkçe anlatımı henüz yok, İngilizcesi:</div>':''}<ol>${(lang()==='tr'&&TRS[k]?TRS[k]:d.s).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
+   ${swap?altHTML(swap):''}
    ${addable&&!isSel(id)?`<button class="btn pri big" data-addlib="${k}">Seç</button>`:''}
    <div class="credit">Fotoğraflar ve anlatım: Free Exercise DB (kamu malı).</div></div>`;
   if(!dlg.open)dlg.showModal();phase('play')}
-function show(id){const L=LIB[id],dlg=$('#dlg');if(L?.lib!=null)return showLib(L.lib,false);
+async function show(id){const L=LIB[id],dlg=$('#dlg');if(L?.lib!=null)return showLib(L.lib,false,id);try{await loadLib()}catch(e){}
   dlg.innerHTML=`<div class="dh"><h2>${esc(exName(id))}</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
    ${L&&!L.custom?`<div class="pics"><img class="fr" src="img/${id}-0.jpg" alt="${esc(L.n)} başlangıç"><img class="fr" src="img/${id}-1.jpg" alt="${esc(L.n)} bitiş" style="opacity:0"><span class="lab">Başlangıç</span></div>
    <div class="seg"><button class="btn sm" data-ph="0">Başlangıç</button><button class="btn sm" data-ph="1">Bitiş</button><button class="btn sm" data-ph="play">Oynat</button></div>
-   <div class="dbody"><div class="mus">Çalışan kaslar: ${esc(L.m)}</div>${L.f?`<div class="hint">${esc(L.f)}</div>`:''}<ol>${L.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="tip">${esc(L.t)}</div>
+   <div class="dbody"><div class="mus">Çalışan kaslar: ${esc(L.m)}</div>${L.f?`<div class="hint">${esc(L.f)}</div>`:''}<ol>${L.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="tip">${esc(L.t)}</div>${altHTML(id)}
    <div class="credit">Fotoğraflar: Free Exercise DB (kamu malı).</div></div>`:`<div class="dbody"><p>Bu hareketi sen ekledin, henüz fotoğrafı ve anlatımı yok.</p></div>`}`;
   dlg.showModal();phase('play')}
 function phase(p){clearInterval(animT);const im=$('#dlg').querySelectorAll('.pics .fr'),lab=$('#dlg .lab');if(!im.length)return;
@@ -582,6 +595,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
   if(b.id==='more'){hlimit+=40;drawLib();return}
   if(ds.close!=null){clearInterval(animT);$('#dlg').close();return}
   if(ds.ph!=null){phase(ds.ph);return}
+  if(ds.lang){S.program.lang=ds.lang;saveProgram();if(lastShow)lastShow();return}
+  if(ds.swap!=null){const k=+ds.swap,from=ds.from,D=dayObj(),it=D.items.find(i=>i.ex===from);if(!it)return;const id='x-'+k,n=LIBX[k].n;
+    S.program.custom??={};S.program.custom[id]=n;LIB[id]??={n,lib:k};it.ex=id;it.kg=null;
+    const dr=S.drafts[D.id];if(dr){const e=dr.ex.find(x=>x.id===from);if(e){e.id=id;e.sets.forEach(x=>{x.kg='';x.done=false})}saveDraft()}
+    if(open===from)open=id;saveProgram();clearInterval(animT);$('#dlg').close();render();toast(n+' ile değiştirildi');return}
   if(b.hasAttribute('data-addset')||b.hasAttribute('data-rmset')){const id=b.closest('[data-ex]').dataset.ex,D=dayObj(),it=D.items.find(i=>i.ex===id),ex=draft().ex.find(x=>x.id===id);
     if(b.hasAttribute('data-addset')){it.sets++;ex.sets.push({...ex.sets[ex.sets.length-1],done:false})}else{it.sets=Math.max(1,it.sets-1);ex.sets.length=it.sets}
     saveProgram();saveDraft();render();return}
