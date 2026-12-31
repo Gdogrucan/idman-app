@@ -69,12 +69,22 @@ jobs:
           <?xml version="1.0" encoding="UTF-8"?>
           <plist version="1.0"><dict>
           <key>method</key><string>app-store-connect</string>
-          <key>destination</key><string>upload</string>
+          <key>destination</key><string>export</string>
           <key>signingStyle</key><string>automatic</string>
           <key>teamID</key><string>$TEAM_ID</string>
           </dict></plist>
           P
           xcodebuild -exportArchive -archivePath App.xcarchive -exportOptionsPlist export.plist -exportPath out \
             -allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
+          # Apple'ın reddettiği imzayı yüklemeden yakala. Günlük herkese açık: sertifikadaki adı yazdırma.
+          unzip -q out/*.ipa -d ipa; A=ipa/Payload/App.app
+          codesign -d -r- "$A" 2>/dev/null | python3 -c "
+          import sys,re,unicodedata as u
+          r=sys.stdin.buffer.read().decode('utf8','replace')
+          print('cdhash:', 'cdhash' in r, 'ASCII disi:', not r.isascii(), 'NFC:', u.is_normalized('NFC',r))
+          print(re.sub(r'subject.CN\] = (\".*?\"|\S+)','subject.CN] = ***',r))"
+          codesign --verify --strict "$A" 2>&1 | grep -v Authority; codesign --verify --strict "$A" 2>/dev/null
+          mkdir -p ~/.appstoreconnect/private_keys; cp "$KEY" ~/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8
+          xcrun altool --upload-app -f out/*.ipa -t ios --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID"
       - if: always()
-        run: rm -f "$RUNNER_TEMP/key.p8"
+        run: rm -rf "$RUNNER_TEMP/key.p8" ~/.appstoreconnect/private_keys
