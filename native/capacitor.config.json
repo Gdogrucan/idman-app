@@ -1,0 +1,8 @@
+{
+  "appId": "com.gdogrucan.idman",
+  "appName": "Günün İdmanı",
+  "webDir": "www",
+  "backgroundColor": "#141414",
+  "ios": { "contentInset": "never" },
+  "plugins": { "SystemBars": { "style": "DARK" } }
+}

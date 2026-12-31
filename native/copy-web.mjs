@@ -1,0 +1,7 @@
+// Kökteki web uygulamasını iPhone paketine kopyalar. Tek kaynak kökteki dosyalardır.
+import { cpSync, rmSync, mkdirSync } from 'node:fs';
+const root = new URL('../', import.meta.url), out = new URL('./www/', import.meta.url);
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out);
+for (const f of ['index.html', 'gizlilik.html', 'destek.html', 'library.json', 'trs.json', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'b', 't', 'img', 'fonts'])
+  cpSync(new URL(f, root), new URL(f, out), { recursive: true });
