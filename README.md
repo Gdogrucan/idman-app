@@ -1,4 +1,4 @@
-# Günün idmanı
+# Let's Go Daily
 
 Telefonda ana ekrana eklenen, hesapsız antrenman ve ölçüm takip uygulaması. Veriler telefonda (localStorage) saklanır.
 

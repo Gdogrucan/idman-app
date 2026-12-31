@@ -1,6 +1,6 @@
 {
   "appId": "com.gdogrucan.idman",
-  "appName": "Günün İdmanı",
+  "appName": "Let's Go Daily",
   "webDir": "www",
   "backgroundColor": "#141414",
   "ios": { "contentInset": "never" },
