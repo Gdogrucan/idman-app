@@ -59,6 +59,9 @@ final class IdmanPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func restNotify(_ call: CAPPluginCall) {
         guard let end = date(call.getDouble("at")) else { return call.reject("at") }
+        // Metin, uygulamada seçili dilde web tarafından gelir.
+        let title = call.getString("title") ?? "Dinlenme bitti"
+        let body = call.getString("body") ?? "Sıradaki sete geç."
         Task { @MainActor in
             restTurn += 1
             restCancelled = false
@@ -70,8 +73,8 @@ final class IdmanPlugin: CAPPlugin, CAPBridgedPlugin {
             let left = end.timeIntervalSinceNow
             guard ok, turn == restTurn, left > 0 else { return call.resolve(["scheduled": false]) }
             let content = UNMutableNotificationContent()
-            content.title = "Dinlenme bitti"
-            content.body = "Sıradaki sete geç."
+            content.title = title
+            content.body = body
             content.sound = .default
             do {
                 try await center.add(UNNotificationRequest(
