@@ -2,7 +2,7 @@
 
 Telefonda ana ekrana eklenen, hesapsız antrenman ve ölçüm takip uygulaması. Veriler telefonda (localStorage) saklanır.
 
-Hareket fotoğrafları ve anlatımları: [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) (kamu malı).
+Hareket listesi ve anlatımları: [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) (kamu malı). Fotoğraflar da oradan gelir ama kaynak, fotoğrafların kamu malı sayılmaması gerektiğini söylüyor; App Store'a göndermeden önce hakları çözülmeli.
 
 ## iPhone uygulaması
 
