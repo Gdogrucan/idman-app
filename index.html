@@ -149,6 +149,7 @@ textarea.csv{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border
 .li b{display:block;line-height:1.2}
 .li .act{display:flex;flex-direction:column;gap:6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.nat .th{display:none}.nat .li .lt{grid-template-columns:minmax(0,1fr)}.nat .reg{min-height:76px;justify-content:center}.nat .reg .plus{display:none}.nat .pics,.nat .pics .fr{background:#fff3e8}
 </style>
 </head>
 <body>
@@ -168,6 +169,11 @@ textarea.csv{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;border
 // iPhone uygulaması (native/): web sürümünde NAT false olur ve nat() hiçbir şey yapmaz
 const NAT=!!window.Capacitor?.isNativePlatform?.();
 const nat=(m,o={})=>NAT?window.Capacitor.nativePromise('Idman',m,o):Promise.resolve(null);
+if(NAT)document.documentElement.classList.add('nat');
+// iPhone paketinde fotoğraf yok: karikatürü olan kütüphane hareketleri (native/toons.mjs)
+const TOON={2:'ab-machine',270:'face-pull',338:'back-extension',426:'chest-press',471:'shoulder-press',601:'reverse-fly-db',606:'reverse-pec-deck',641:'seated-row',848:'rope-pushdown',881:'lat-pulldown'};
+const pics2=(id,n)=>`<div class="pics">${[0,1].map(i=>`<img class="fr" src="${NAT?`toon/${id}-${i}.svg`:`img/${id}-${i}.jpg`}" alt="${esc(n)} ${i?'bitiş':'başlangıç'}"${i?' style="opacity:0"':''}>`).join('')}<span class="lab">Başlangıç</span></div>
+   <div class="seg"><button class="btn sm" data-ph="0">Başlangıç</button><button class="btn sm" data-ph="1">Bitiş</button><button class="btn sm" data-ph="play">Oynat</button></div>`;
 const LIB={
 'chest-press':{n:'Chest press',m:'Göğüs, ön omuz, arka kol',s:['Koltuğu, tutamaçlar göğsünün ortasına gelecek yüksekliğe ayarla.','Sırtını pede yasla, kürek kemiklerini hafifçe geriye ve aşağı topla.','Nefes vererek kolları öne it. En önde dirsekleri kilitleme.','İki saniyede kontrollü geri gel, ağırlık yığına çarpmasın.'],t:'Omuzlarını kulağa doğru kaldırma, göğsün açık kalsın.'},
 'lat-pulldown':{n:'Lat pulldown',m:'Sırt (kanat), arka omuz, ön kol',s:['Diz pedini uyluklarının üstüne gelecek şekilde ayarla ve otur.','Barı omuz genişliğinden biraz geniş tut.','Göğsünü kaldır, hafif geriye yaslan, barı göğsünün üst kısmına çek.','Kollar tam uzayana kadar yavaşça yukarı bırak.'],t:'Barı ense arkasına çekme. Dirseklerini aşağı ve cebine doğru götürdüğünü düşün.'},
@@ -197,7 +203,7 @@ const PRE=[['Göğüs',{b:[426,112,351,580,848],o:[45,351,225,114,212,848],i:[45
 const EN={1:"90/90 Hamstring",2:"Ab Crunch Machine",20:"Ankle Circles",21:"Ankle On The Knee",25:"Arm Circles",40:"Band Hip Adductions",45:"Barbell Bench Press - Medium Grip",46:"Barbell Curl",48:"Barbell Deadlift",50:"Barbell Glute Bridge",53:"Barbell Hip Thrust",54:"Barbell Incline Bench Press - Medium Grip",60:"Barbell Shoulder Press",61:"Barbell Shrug",65:"Barbell Squat",72:"Bench Dips",81:"Bent Over Barbell Row",90:"Bicycling, Stationary",112:"Butterfly",114:"Cable Crossover",115:"Cable Crunch",117:"Cable Hammer Curls - Rope Attachment",118:"Cable Hip Adduction",119:"Cable Incline Pushdown",129:"Cable Rope Overhead Triceps Extension",135:"Cable Shrugs",136:"Cable Wrist Curl",137:"Calf-Machine Shoulder Shrug",138:"Calf Press",139:"Calf Press On The Leg Press Machine",142:"Calf Stretch Elbows Against Wall",147:"Carioca Quick Step",148:"Cat Stretch",174:"Close-Grip Barbell Bench Press",179:"Close-Grip Front Lat Pulldown",192:"Crunches",196:"Deadlift with Bands",197:"Deadlift with Chains",198:"Decline Barbell Bench Press",209:"Deficit Deadlift",212:"Dips - Chest Version",225:"Dumbbell Bench Press",227:"Dumbbell Bicep Curl",231:"Dumbbell Incline Row",233:"Dumbbell Lunges",247:"Dumbbell Shoulder Press",248:"Dumbbell Shrug",263:"Elliptical Trainer",270:"Face Pull",274:"Finger Curls",294:"Front Dumbbell Raise",312:"Hack Squat",313:"Hammer Curls",323:"Hanging Leg Raise",338:"Hyperextensions (Back Extensions)",349:"Incline Dumbbell Flyes",351:"Incline Dumbbell Press",377:"Jogging, Treadmill",415:"Lateral Bound",422:"Leg Extensions",424:"Leg Press",426:"Leverage Chest Press",433:"Leverage Shrug",460:"Lying Leg Curls",467:"Lying Triceps Press",471:"Machine Shoulder (Military) Press",479:"Monster Walk",495:"One-Arm Dumbbell Row",517:"One-Legged Cable Kickback",540:"Palms-Down Dumbbell Wrist Curl Over A Bench",541:"Palms-Down Wrist Curl Over A Bench",551:"Plank",566:"Preacher Curl",571:"Pull Through",572:"Pullups",580:"Pushups",590:"Recumbent Bike",601:"Reverse Flyes",606:"Reverse Machine Flyes",616:"Romanian Deadlift",628:"Running, Treadmill",629:"Russian Twist",641:"Seated Cable Rows",643:"Seated Calf Raise",650:"Seated Dumbbell Press",659:"Seated Leg Curl",669:"Seated Two-Arm Palms-Up Low-Pulley Wrist Curl",682:"Side Lateral Raise",718:"Smith Machine Calf Raise",730:"Smith Machine Stiff-Legged Deadlift",770:"Standing Calf Raises",776:"Standing Dumbbell Triceps Extension",786:"Standing Leg Curl",810:"Stiff Leg Barbell Good Morning",813:"Straight-Arm Pulldown",834:"T-Bar Row with Handle",837:"Thigh Abductor",838:"Thigh Adductor",848:"Triceps Pushdown - Rope Attachment",860:"Upright Barbell Row",868:"Walking, Treadmill",881:"Wide-Grip Lat Pulldown"};const TR={};
 const nm=d=>d.n;
 let LIBX=null,libP=null;
-const tst=k=>`background-image:url(t/${k>>6}.jpg);background-position:${(k%64%8)/7*100}% ${Math.floor(k%64/8)/7*100}%`;
+const tst=k=>NAT?'':`background-image:url(t/${k>>6}.jpg);background-position:${(k%64%8)/7*100}% ${Math.floor(k%64/8)/7*100}%`;
 const bst=(k,f)=>`background-image:url(b/${k>>4}.jpg);background-position:${((k%16%4)*2+f)/7*100}% ${Math.floor(k%16/4)/3*100}%`;
 const loadLib=()=>libP||(libP=fetch('library.json').then(r=>r.json()).then(d=>{LIBX=d;return d}).catch(e=>{libP=null;throw e}));
 const DOW=[{id:'pzt',n:'Pazartesi',d:1},{id:'sal',n:'Salı',d:2},{id:'car',n:'Çarşamba',d:3},{id:'per',n:'Perşembe',d:4},{id:'cum',n:'Cuma',d:5},{id:'cmt',n:'Cumartesi',d:6},{id:'paz',n:'Pazar',d:0}];
@@ -519,20 +525,19 @@ const langSeg=()=>`<div class="seg lang" role="group" aria-label="Anlatım dili"
 async function showLib(k,addable,swap){lastShow=()=>showLib(k,addable,swap);await loadTrs();const dlg=$('#dlg');let d;try{d=(await loadLib())[k]}catch(e){toast('Kütüphane yüklenemedi');return}
   const id='x-'+k;
   dlg.innerHTML=`<div class="dh"><h2>${esc(nm(d))}${TR[d.k]?`<small style="display:block;font:400 14px Barlow,sans-serif;color:var(--mute)">${esc(d.n)}</small>`:''}</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
-   ${d.im?`<div class="pics"><div class="fr bg" role="img" aria-label="${esc(d.n)} başlangıç" style="${bst(k,0)}"></div><div class="fr bg" role="img" aria-label="${esc(d.n)} bitiş" style="${bst(k,1)};opacity:0"></div><span class="lab">Başlangıç</span></div>
+   ${NAT?(TOON[k]?pics2(TOON[k],d.n):''):d.im?`<div class="pics"><div class="fr bg" role="img" aria-label="${esc(d.n)} başlangıç" style="${bst(k,0)}"></div><div class="fr bg" role="img" aria-label="${esc(d.n)} bitiş" style="${bst(k,1)};opacity:0"></div><span class="lab">Başlangıç</span></div>
    ${d.im>1?`<div class="seg"><button class="btn sm" data-ph="0">Başlangıç</button><button class="btn sm" data-ph="1">Bitiş</button><button class="btn sm" data-ph="play">Oynat</button></div>`:''}`:''}
    <div class="dbody"><div class="mus">Çalışan kaslar: ${esc(d.m.map(m=>MUS[m]||m).join(', '))}${d.m2.length?' · yardımcı: '+esc(d.m2.map(m=>MUS[m]||m).join(', ')):''}</div><div class="hint">Ekipman: ${esc(EQ[d.eq]||d.eq||'-')}</div>
    ${d.s.length?`${langSeg()}${lang()==='tr'&&!TRS[k]?'<div class="hint">Bu hareketin Türkçe anlatımı henüz yok, İngilizcesi:</div>':''}<ol>${(lang()==='tr'&&TRS[k]?TRS[k]:d.s).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}
    ${swap?altHTML(swap):''}
    ${addable&&!isSel(id)?`<button class="btn pri big" data-addlib="${k}">Seç</button>`:''}
-   <div class="credit">Fotoğraflar ve anlatım: Free Exercise DB (kamu malı).</div></div>`;
+   <div class="credit">${NAT?"Anlatım":"Fotoğraflar ve anlatım"}: Free Exercise DB</div></div>`;
   if(!dlg.open)dlg.showModal();phase('play')}
 async function show(id){const L=LIB[id],dlg=$('#dlg');if(L?.lib!=null)return showLib(L.lib,false,id);try{await loadLib()}catch(e){}
   dlg.innerHTML=`<div class="dh"><h2>${esc(exName(id))}</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
-   ${L&&!L.custom?`<div class="pics"><img class="fr" src="img/${id}-0.jpg" alt="${esc(L.n)} başlangıç"><img class="fr" src="img/${id}-1.jpg" alt="${esc(L.n)} bitiş" style="opacity:0"><span class="lab">Başlangıç</span></div>
-   <div class="seg"><button class="btn sm" data-ph="0">Başlangıç</button><button class="btn sm" data-ph="1">Bitiş</button><button class="btn sm" data-ph="play">Oynat</button></div>
-   <div class="dbody"><div class="mus">Çalışan kaslar: ${esc(L.m)}</div>${L.f?`<div class="hint">${esc(L.f)}</div>`:''}<ol>${L.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="tip">${esc(L.t)}</div>${altHTML(id)}
-   <div class="credit">Fotoğraflar: Free Exercise DB (kamu malı).</div></div>`:`<div class="dbody"><p>Bu hareketi sen ekledin, henüz fotoğrafı ve anlatımı yok.</p></div>`}`;
+   ${L&&!L.custom?`${pics2(id,L.n)}
+   <div class="dbody"><div class="mus">Çalışan kaslar: ${esc(L.m)}</div>${L.f&&!NAT?`<div class="hint">${esc(L.f)}</div>`:''}<ol>${L.s.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="tip">${esc(L.t)}</div>${altHTML(id)}
+   ${NAT?"":`<div class="credit">Fotoğraflar: Free Exercise DB</div>`}</div>`:`<div class="dbody"><p>Bu hareketi sen ekledin, henüz görseli ve anlatımı yok.</p></div>`}`;
   dlg.showModal();phase('play')}
 function phase(p){clearInterval(animT);const im=$('#dlg').querySelectorAll('.pics .fr'),lab=$('#dlg .lab');if(!im.length)return;
   const set=i=>{im[0].style.opacity=i?0:1;im[1].style.opacity=i?1:0;lab.textContent=i?'Bitiş':'Başlangıç'};

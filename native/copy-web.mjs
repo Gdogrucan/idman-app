@@ -3,5 +3,7 @@ import { cpSync, rmSync, mkdirSync } from 'node:fs';
 const root = new URL('../', import.meta.url), out = new URL('./www/', import.meta.url);
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
-for (const f of ['index.html', 'gizlilik.html', 'destek.html', 'library.json', 'trs.json', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'b', 't', 'img', 'fonts'])
+for (const f of ['index.html', 'gizlilik.html', 'destek.html', 'library.json', 'trs.json', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts'])
   cpSync(new URL(f, root), new URL(f, out), { recursive: true });
+// Fotoğrafların hakkı belirsiz, pakete girmez; yerine kendi çizimlerimiz girer.
+cpSync(new URL('./toon/', import.meta.url), new URL('toon/', out), { recursive: true });
