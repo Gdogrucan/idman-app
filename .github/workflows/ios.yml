@@ -64,7 +64,7 @@ jobs:
         env:
           KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          KEY="$RUNNER_TEMP/key.p8"; printf '%s\n' "$KEY_P8" > "$KEY"
+          KEY="$RUNNER_TEMP/key.p8"; printf '%s\n' "$KEY_P8" | tr -d '\r' > "$KEY"
           cat > export.plist <<P
           <?xml version="1.0" encoding="UTF-8"?>
           <plist version="1.0"><dict>
