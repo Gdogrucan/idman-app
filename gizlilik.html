@@ -4,13 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gizlilik · Let's Go Daily</title>
-<link href="fonts/fonts.css" rel="stylesheet">
+<meta name="theme-color" content="#f2f2f7">
+<script>
+(()=>{let s={};try{s=JSON.parse(localStorage.getItem('gunun-idmani-v1')||'{}')}catch(e){}
+const dk=s.theme==='dark'||s.theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.dataset.theme=dk?'dark':'light';if(s.acc==='orange')document.documentElement.dataset.acc='orange'})();
+</script>
 <style>
-:root{color-scheme:light dark}
-body{margin:0;background:light-dark(#f3f3f0,#0e0e0e);color:light-dark(#121212,#f2f2ee);font:17px/1.6 Barlow,system-ui,sans-serif}
-header{background:#141414;color:#f4f4f0;padding:calc(18px + env(safe-area-inset-top)) 20px 18px}
-header a{color:#ff8a5c;display:inline-block;padding:6px 0}
-h1,h2{font-family:"Barlow Condensed",sans-serif;line-height:1.15}h1{margin:4px 0 0;font-size:34px}h2{font-size:24px;margin:28px 0 6px}
+:root{color-scheme:light;--bg:#f2f2f7;--ink:#1d1d1f;--a:#0b679e}:root[data-acc=orange]{--a:#c73f0b}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#fff;--a:#8fd0ff}:root[data-theme=dark][data-acc=orange]{--a:#ff7a45}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,system-ui,sans-serif}
+header{max-width:640px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 20px 0}
+header a{color:var(--a);display:inline-block;padding:6px 0}
+h1,h2{line-height:1.15;letter-spacing:-.018em}h1{margin:4px 0 0;font-size:33px}h2{font-size:21px;margin:28px 0 6px}
 main{max-width:640px;margin:auto;padding:8px 20px calc(40px + env(safe-area-inset-bottom))}
 main a{color:inherit}p{margin:8px 0}
 </style>
@@ -18,7 +23,7 @@ main a{color:inherit}p{margin:8px 0}
 <body>
 <header><a href="index.html">‹ Uygulamaya dön</a><h1>Gizlilik</h1></header>
 <main>
-<p>Son güncelleme: 31 Aralık 2026</p>
+<p>Son güncelleme: 2 Ocak 2027</p>
 <p>Let's Go Daily hesap açmanı istemez, reklam göstermez ve seni takip etmez. Girdiğin bilgiler bize gelmez, kendi cihazında kalır.</p>
 <h2>Cihazında saklananlar</h2>
 <p>İdman programın, yaptığın setler, notların ve vücut ölçümlerin yalnızca cihazında tutulur. iPhone'unun yedeğini alıyorsan (iCloud veya bilgisayar), uygulamanın kayıtları da Apple'ın o yedeğine girebilir.</p>
@@ -27,6 +32,8 @@ main a{color:inherit}p{margin:8px 0}
 <p><b>Yazılan:</b> bitirdiğin idmanın türü, başlangıç ve bitiş zamanı.</p>
 <p><b>Okunan:</b> idman saatlerindeki nabzın ve yaktığın aktif kalori ile aynı saatte başka bir uygulamanın veya saatinin kaydettiği idman olup olmadığı. Nabız ve kalori yalnızca idman geçmişinde sana gösterilir. Uygulama bunları kaydetmez, yedeğe eklemez, kimseyle paylaşmaz, reklam için kullanmaz.</p>
 <p>İzni istediğin zaman iPhone'un Ayarlar veya Sağlık uygulamasından kapatabilirsin.</p>
+<h2>Ölçüm fotoğrafı (iPhone uygulaması)</h2>
+<p>Ölçüm kâğıdının fotoğrafını seçersen yazıları telefonun kendisi okur. Fotoğraf hiçbir yere gönderilmez ve uygulamada saklanmaz.</p>
 <h2>Bildirimler (iPhone uygulaması)</h2>
 <p>İzin verirsen set arasındaki dinlenme süresi bitince haber verilir. Bu bildirimi telefonun kendisi oluşturur, internetten gönderilmez.</p>
 <h2>Web sürümü</h2>

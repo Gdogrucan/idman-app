@@ -1,4 +1,4 @@
-// Hareket karikatürleri: sıfırdan kodla çizilir. Çalıştırınca toon/*.svg yeniden üretilir.
+// Hareket karikatürleri: sıfırdan kodla çizilir. Çalıştırınca toon/*.svg (mavi) ve toon/turuncu/*.svg yeniden üretilir.
 import { writeFileSync, mkdirSync } from 'node:fs';
 const K='#1b1b1b',SK='#f2b48c',SH='#ff5a1f',PT='#2d3a55',M='#8d939c',MD='#5b616b',W='#fff';
 // kalın, konturlu uzuv
@@ -65,6 +65,12 @@ const db=(x,y,r)=>G(`translate(${x} ${y}) rotate(${r})`,R(-24,-5,48,10,4,M)+R(-3
 const revfly=e=>{const A=q=>{const h=e?[220+q*160,196]:[220+q*46,352];return db(h[0],h[1],e?90:0)+arm([220+q*54,222],e?[220+q*108,214]:[220+q*62,290],h)};return svg(
  L([[198,290],[178,350],[176,404]],34,SK)+L([[242,290],[262,350],[264,404]],34,SK)+L([[198,286],[182,336]],46,PT)+L([[242,286],[258,336]],46,PT)+P('M150 414q0 -20 22 -20q22 0 22 20l0 8h-44z',W)+P('M246 414q0 -20 22 -20q22 0 22 20l0 8h-44z',W)+
  P('M160 214Q178 170 220 168Q262 170 280 214Q276 262 254 290L186 290Q164 262 160 214Z',SH)+A(-1)+A(1)+headF(220,212,e)+(e?'':arrow(120,320,84,256)+arrow(320,320,356,256)))};
-export const TOONS={'chest-press':chest,'lat-pulldown':lat,'seated-row':row,'shoulder-press':press,'reverse-pec-deck':revpec,'rope-pushdown':tri,'face-pull':face,'lateral-raise':lateral,'back-extension':backx,'ab-machine':abm,'reverse-fly-db':revfly};
-mkdirSync(new URL('./toon/',import.meta.url),{recursive:true});
-for(const [id,f] of Object.entries(TOONS))[false,true].forEach((e,i)=>writeFileSync(new URL(`./toon/${id}-${i}.svg`,import.meta.url),f(e)));
+// Low row: göğüs pede yaslı, kollar alttan geriye
+const lowrow=e=>{const s=[140,200],el=e?[92,256]:[206,232],h=e?[168,262]:[278,256];return svg(
+ stack(372,95,e?4:0)+L([[330,412],[330,300],[h[0]+14,h[1]-2]],10,M)+R(70,412,290,14,6,M)+R(128,330,22,86,4,M)+L([[215,412],[214,300]],12,M)+R(196,190,24,118,11,K)+R(78,308,112,22,10,K)+
+ L([[140,298],[238,312],[262,400]],34,SK)+L([[140,298],[222,310]],42,PT)+shoe(262,412)+
+ P('M104 180Q138 164 172 182Q188 236 170 308L112 308Q94 240 104 180Z',SH)+headS(146,122,e)+L([[h[0],h[1]-24],[h[0],h[1]+24]],10,K)+arm(s,el,h)+(e?'':arrow(300,200,240,200)))};
+export const TOONS={'low-row':lowrow,'chest-press':chest,'lat-pulldown':lat,'seated-row':row,'shoulder-press':press,'reverse-pec-deck':revpec,'rope-pushdown':tri,'face-pull':face,'lateral-raise':lateral,'back-extension':backx,'ab-machine':abm,'reverse-fly-db':revfly};
+const MAVI=s=>s.replaceAll('#ff5a1f','#7cc4ff').replaceAll('#fff3e8','#eaf5ff').replaceAll('#f0d9c5','#cfe2f0');
+mkdirSync(new URL('./toon/turuncu/',import.meta.url),{recursive:true});
+for(const [id,f] of Object.entries(TOONS))[false,true].forEach((e,i)=>{const s=f(e);writeFileSync(new URL(`./toon/${id}-${i}.svg`,import.meta.url),MAVI(s));writeFileSync(new URL(`./toon/turuncu/${id}-${i}.svg`,import.meta.url),s)});

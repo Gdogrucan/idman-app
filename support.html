@@ -4,13 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Support · Let's Go Daily</title>
-<link href="fonts/fonts.css" rel="stylesheet">
+<meta name="theme-color" content="#f2f2f7">
+<script>
+(()=>{let s={};try{s=JSON.parse(localStorage.getItem('gunun-idmani-v1')||'{}')}catch(e){}
+const dk=s.theme==='dark'||s.theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.dataset.theme=dk?'dark':'light';if(s.acc==='orange')document.documentElement.dataset.acc='orange'})();
+</script>
 <style>
-:root{color-scheme:light dark}
-body{margin:0;background:light-dark(#f3f3f0,#0e0e0e);color:light-dark(#121212,#f2f2ee);font:17px/1.6 Barlow,system-ui,sans-serif}
-header{background:#141414;color:#f4f4f0;padding:calc(18px + env(safe-area-inset-top)) 20px 18px}
-header a{color:#ff8a5c;display:inline-block;padding:6px 0}
-h1,h2{font-family:"Barlow Condensed",sans-serif;line-height:1.15}h1{margin:4px 0 0;font-size:34px}h2{font-size:24px;margin:28px 0 6px}
+:root{color-scheme:light;--bg:#f2f2f7;--ink:#1d1d1f;--a:#0b679e}:root[data-acc=orange]{--a:#c73f0b}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#fff;--a:#8fd0ff}:root[data-theme=dark][data-acc=orange]{--a:#ff7a45}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,system-ui,sans-serif}
+header{max-width:640px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 20px 0}
+header a{color:var(--a);display:inline-block;padding:6px 0}
+h1,h2{line-height:1.15;letter-spacing:-.018em}h1{margin:4px 0 0;font-size:33px}h2{font-size:21px;margin:28px 0 6px}
 main{max-width:640px;margin:auto;padding:8px 20px calc(40px + env(safe-area-inset-bottom))}
 main a{color:inherit}p{margin:8px 0}
 </style>
@@ -19,13 +24,13 @@ main a{color:inherit}p{margin:8px 0}
 <header><a href="index.html">‹ Back to the app</a><h1>Support</h1></header>
 <main>
 <h2>Where are my records?</h2>
-<p>On your phone. Use <b>Copy backup</b> in the History tab to make a backup, and <b>Restore from backup</b> to bring it back on a new phone.</p>
-<h2>How do I move from the web version to the iPhone app?</h2>
-<p>Open the History tab in the web version and tap <b>Copy backup</b>. Then, in the same tab of the iPhone app, tap <b>Restore from backup</b> and paste the text.</p>
+<p>Only on your phone. If you back up your iPhone (iCloud or a computer), your records may be included in that backup. In the web version you can make a backup with <b>Copy backup</b> at the bottom of the History tab.</p>
+<h2>How do I read in my body scan?</h2>
+<p>In the Body tab, tap <b>Paste text</b>, or <b>Choose photo</b> in the iPhone app. The values found are filled in for you. Compare them with your printout before you save.</p>
 <h2>Why don't I see heart rate and calories?</h2>
 <p>These values come from Apple Health and need to be measured by a watch. Connect Apple Health from the settings button at the top right of the app, then check in iPhone Settings that the app is allowed to read them. If you also start a workout on your watch, your heart rate is measured more often.</p>
 <h2>How do I change the language?</h2>
-<p>Tap the settings button at the top right of the app and choose Türkçe or English.</p>
+<p>Tap the settings button at the top right of the app and choose Türkçe or English. Color, background and rest time are there too.</p>
 <h2>I don't get the rest notification</h2>
 <p>In iPhone Settings, open Notifications and turn them on for Let's Go Daily.</p>
 <h2>Contact us</h2>
