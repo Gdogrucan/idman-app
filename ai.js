@@ -12,16 +12,16 @@ function prompt(){
   const L=common(),names=f=>L.filter(x=>f(x.id.startsWith('x-')&&car(+x.id.slice(2)))).map(x=>x.n).join('; ');
   const T=EN_UI()?[
 `Help me build a workout plan for the "Let's Go Daily" app.`,
-`First ask me these, ONE question at a time, and wait for my answer. I don't want to type: show every question with tappable choices, using your multiple-choice question tool if you have one. If you don't, write short numbered choices so I can answer with just a number. Always let me give my own answer too. If your tool takes fewer choices, merge nearby ranges but always keep "I don't know". If I don't know something, carry on without it.
+`First ask me these, ONE question at a time, and wait for my answer. I don't want to type: show every question with tappable choices, using your multiple-choice question tool if you have one. If you don't, write short numbered choices so I can answer with just a number. Turn on multi-select where it says "more than one allowed". Always let me give my own answer too. If your tool takes fewer choices, merge nearby ranges but always keep "I don't know". If I don't know something, carry on without it.
 1. Level: just starting / intermediate / advanced
-2. Goal: lose fat / increase muscle mass / get stronger / fit, athletic look / stay in shape
+2. Goal (more than one allowed): lose fat / increase muscle mass / get stronger / fit, athletic look / stay in shape
 3. Age: under 30 / 30-44 / 45-59 / 60 or over / rather not say
 4. Height: under 165 cm / 165-174 / 175-184 / 185 or over / I don't know
 5. Weight: under 65 kg / 65-79 / 80-94 / 95 or over / I don't know
 6. How many days a week can you train: 3 / 4 / 5 / 6
-7. "Do you have your own training order, or should I suggest one?": you suggest / I have my own. If I have my own, ask for each day separately: chest / back / legs / shoulders / arms / core / upper body / lower body / full body (up to 3 a day)
+7. "Do you have your own training order, or should I suggest one?": you suggest / I have my own. If I have my own, ask for each day separately: chest / back / legs / shoulders / arms / core / upper body / lower body / full body (more than one allowed, up to 3 a day)
 8. Pain or injury (more than one allowed): none / shoulder / back / knee
-9. Where I train: full gym / home with dumbbells / home without equipment`,
+9. Where I train (more than one allowed): full gym / home with dumbbells / home without equipment`,
 `If I mention a serious health problem, tell me to ask my doctor first. Then write the plan as ONE JSON code block in exactly this format:`,
 `Rules:
 - "days" is an ordered list (day 1, day 2...), one entry per training day. No rest days and no weekday names.
@@ -32,16 +32,16 @@ function prompt(){
 - Put nothing but the plan in the code block. After it, tell me to copy the block, go back to the app and tap "Import plan".`,
 'Exercises: ','Cardio: ']:[
 `"Let's Go Daily" uygulaması için bana bir antrenman programı hazırla. Benimle Türkçe konuş.`,
-`Önce şunları TEK TEK sor, her seferinde cevabımı bekle. Elle yazmak istemiyorum: her soruyu dokunulacak seçeneklerle göster, çoktan seçmeli soru aracın varsa onu kullan. Yoksa kısa, numaralı seçenekler yaz ki yalnızca numarayla cevap vereyim. İstersem kendi cevabımı da yazabileyim. Aracın bu kadar seçenek almıyorsa yakın aralıkları birleştir ama "bilmiyorum" hep kalsın. Bilmediğim bilgiyi tekrar sorma, onsuz devam et.
+`Önce şunları TEK TEK sor, her seferinde cevabımı bekle. Elle yazmak istemiyorum: her soruyu dokunulacak seçeneklerle göster, çoktan seçmeli soru aracın varsa onu kullan. Yoksa kısa, numaralı seçenekler yaz ki yalnızca numarayla cevap vereyim. "Birden fazla seçilebilir" yazan sorularda çoklu seçim aç. İstersem kendi cevabımı da yazabileyim. Aracın bu kadar seçenek almıyorsa yakın aralıkları birleştir ama "bilmiyorum" hep kalsın. Bilmediğim bilgiyi tekrar sorma, onsuz devam et.
 1. Seviye: yeni başlıyorum / orta / ileri
-2. Hedef: yağ yakmak / kas kütlesini artırmak / güçlenmek / fit ve atletik görünüm / formda kalmak
+2. Hedef (birden fazla seçilebilir): yağ yakmak / kas kütlesini artırmak / güçlenmek / fit ve atletik görünüm / formda kalmak
 3. Yaş: 30 altı / 30-44 / 45-59 / 60 ve üstü / söylemek istemiyorum
 4. Boy: 165 cm altı / 165-174 / 175-184 / 185 ve üstü / bilmiyorum
 5. Kilo: 65 kg altı / 65-79 / 80-94 / 95 ve üstü / bilmiyorum
 6. Haftada kaç gün çalışabilirsin: 3 / 4 / 5 / 6
-7. "Çalışma için bir sıralaman var mı, yoksa ben mi önereyim?": sen öner / kendi sıralamam var. Kendi sıralamam varsa her gün için ayrı sor: göğüs / sırt / bacak / omuz / kol / karın / üst vücut / alt vücut / tüm vücut (günde en fazla 3)
-8. Ağrı ya da sakatlık (birden fazla olabilir): yok / omuz / bel / diz
-9. Nerede çalışıyorum: spor salonu / evde dumbbell ile / evde aletsiz`,
+7. "Çalışma için bir sıralaman var mı, yoksa ben mi önereyim?": sen öner / kendi sıralamam var. Kendi sıralamam varsa her gün için ayrı sor: göğüs / sırt / bacak / omuz / kol / karın / üst vücut / alt vücut / tüm vücut (birden fazla seçilebilir, günde en fazla 3)
+8. Ağrı ya da sakatlık (birden fazla seçilebilir): yok / omuz / bel / diz
+9. Nerede çalışıyorum (birden fazla seçilebilir): spor salonu / evde dumbbell ile / evde aletsiz`,
 `Ciddi bir sağlık sorunum varsa önce doktoruma danışmamı söyle. Sonra programı TEK bir JSON kod bloğu olarak, tam bu biçimde yaz:`,
 `Kurallar:
 - "days" sıralı listedir (1. gün, 2. gün...), her idman günü için bir kayıt. Dinlenme günü ve haftanın gün adları olmasın.
