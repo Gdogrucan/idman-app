@@ -12,14 +12,16 @@ function prompt(){
   const L=common(),names=f=>L.filter(x=>f(x.id.startsWith('x-')&&car(+x.id.slice(2)))).map(x=>x.n).join('; ');
   const T=EN_UI()?[
 `Help me build a workout plan for the "Let's Go Daily" app.`,
-`First ask me these, ONE question at a time, and wait for my answer each time:
-1. My level: just starting, intermediate or advanced
-2. My goal: lose fat, build muscle, get stronger or stay fit
-3. My age, height and weight
-4. How many days a week I can train
-5. What I want to work on each day, or whether you should decide
-6. Any pain, injury or health condition
-7. Where I train: full gym, home or limited equipment`,
+`First ask me these, ONE question at a time, and wait for my answer. I don't want to type: show every question with tappable choices, using your multiple-choice question tool if you have one. If you don't, write short numbered choices so I can answer with just a number. Always let me give my own answer too.
+1. Level: just starting / intermediate / advanced
+2. Goal: lose fat / build muscle / get stronger / stay fit
+3. Age: under 30 / 30-44 / 45-59 / 60 or over
+4. Height: under 165 cm / 165-174 / 175-184 / 185 or over
+5. Weight: under 65 kg / 65-79 / 80-94 / 95 or over
+6. Days a week: 2 / 3 / 4 / 5
+7. Areas for each day: you decide / upper and lower body / full body every day / I'll choose
+8. Pain or injury (more than one allowed): none / shoulder / back / knee
+9. Where I train: full gym / home with dumbbells / home without equipment`,
 `If I mention a serious health problem, tell me to ask my doctor first. Then write the plan as ONE JSON code block in exactly this format:`,
 `Rules:
 - "days" is an ordered list (day 1, day 2...), one entry per training day. No rest days and no weekday names.
@@ -30,14 +32,16 @@ function prompt(){
 - Put nothing but the plan in the code block. After it, tell me to copy the block, go back to the app and tap "Import plan".`,
 'Exercises: ','Cardio: ']:[
 `"Let's Go Daily" uygulaması için bana bir antrenman programı hazırla. Benimle Türkçe konuş.`,
-`Önce şunları TEK TEK sor, her seferinde cevabımı bekle:
-1. Seviyem: yeni başlıyorum, orta ya da ileri
-2. Hedefim: yağ yakmak, kas yapmak, güçlenmek ya da formda kalmak
-3. Yaşım, boyum ve kilom
-4. Haftada kaç gün gidebileceğim
-5. Hangi gün neyi çalışmak istediğim ya da buna senin karar vermen
-6. Ağrım, sakatlığım ya da sağlık sorunum olup olmadığı
-7. Nerede çalıştığım: spor salonu, ev ya da sınırlı alet`,
+`Önce şunları TEK TEK sor, her seferinde cevabımı bekle. Elle yazmak istemiyorum: her soruyu dokunulacak seçeneklerle göster, çoktan seçmeli soru aracın varsa onu kullan. Yoksa kısa, numaralı seçenekler yaz ki yalnızca numarayla cevap vereyim. İstersem kendi cevabımı da yazabileyim.
+1. Seviye: yeni başlıyorum / orta / ileri
+2. Hedef: yağ yakmak / kas yapmak / güçlenmek / formda kalmak
+3. Yaş: 30 altı / 30-44 / 45-59 / 60 ve üstü
+4. Boy: 165 cm altı / 165-174 / 175-184 / 185 ve üstü
+5. Kilo: 65 kg altı / 65-79 / 80-94 / 95 ve üstü
+6. Haftada kaç gün: 2 / 3 / 4 / 5
+7. Günlerin bölgeleri: sen karar ver / üst ve alt vücut / her gün tüm vücut / ben seçeceğim
+8. Ağrı ya da sakatlık (birden fazla olabilir): yok / omuz / bel / diz
+9. Nerede çalışıyorum: spor salonu / evde dumbbell ile / evde aletsiz`,
 `Ciddi bir sağlık sorunum varsa önce doktoruma danışmamı söyle. Sonra programı TEK bir JSON kod bloğu olarak, tam bu biçimde yaz:`,
 `Kurallar:
 - "days" sıralı listedir (1. gün, 2. gün...), her idman günü için bir kayıt. Dinlenme günü ve haftanın gün adları olmasın.
