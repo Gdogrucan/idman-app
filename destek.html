@@ -4,13 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Destek · Let's Go Daily</title>
-<link href="fonts/fonts.css" rel="stylesheet">
+<meta name="theme-color" content="#f2f2f7">
+<script>
+(()=>{let s={};try{s=JSON.parse(localStorage.getItem('gunun-idmani-v1')||'{}')}catch(e){}
+const dk=s.theme==='dark'||s.theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.dataset.theme=dk?'dark':'light';if(s.acc==='orange')document.documentElement.dataset.acc='orange'})();
+</script>
 <style>
-:root{color-scheme:light dark}
-body{margin:0;background:light-dark(#f3f3f0,#0e0e0e);color:light-dark(#121212,#f2f2ee);font:17px/1.6 Barlow,system-ui,sans-serif}
-header{background:#141414;color:#f4f4f0;padding:calc(18px + env(safe-area-inset-top)) 20px 18px}
-header a{color:#ff8a5c;display:inline-block;padding:6px 0}
-h1,h2{font-family:"Barlow Condensed",sans-serif;line-height:1.15}h1{margin:4px 0 0;font-size:34px}h2{font-size:24px;margin:28px 0 6px}
+:root{color-scheme:light;--bg:#f2f2f7;--ink:#1d1d1f;--a:#0b679e}:root[data-acc=orange]{--a:#c73f0b}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--ink:#fff;--a:#8fd0ff}:root[data-theme=dark][data-acc=orange]{--a:#ff7a45}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,system-ui,sans-serif}
+header{max-width:640px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 20px 0}
+header a{color:var(--a);display:inline-block;padding:6px 0}
+h1,h2{line-height:1.15;letter-spacing:-.018em}h1{margin:4px 0 0;font-size:33px}h2{font-size:21px;margin:28px 0 6px}
 main{max-width:640px;margin:auto;padding:8px 20px calc(40px + env(safe-area-inset-bottom))}
 main a{color:inherit}p{margin:8px 0}
 </style>
@@ -19,13 +24,13 @@ main a{color:inherit}p{margin:8px 0}
 <header><a href="index.html">‹ Uygulamaya dön</a><h1>Destek</h1></header>
 <main>
 <h2>Kayıtlarım nerede?</h2>
-<p>Telefonunda. Geçmiş sekmesindeki <b>Yedeği kopyala</b> düğmesiyle yedek alabilir, yeni telefonda <b>Yedekten geri yükle</b> ile geri getirebilirsin.</p>
-<h2>Web sürümünden iPhone uygulamasına nasıl geçerim?</h2>
-<p>Web sürümünde Geçmiş sekmesini aç ve <b>Yedeği kopyala</b>'ya bas. Sonra iPhone uygulamasında aynı sekmede <b>Yedekten geri yükle</b>'ye basıp metni yapıştır.</p>
+<p>Yalnızca telefonunda. iPhone'unun yedeğini alıyorsan (iCloud veya bilgisayar) kayıtların da o yedeğe girebilir. Web sürümünü kullanıyorsan Geçmiş sekmesinin altındaki <b>Yedeği kopyala</b> düğmesiyle yedek alabilirsin.</p>
+<h2>Ölçüm kâğıdımı nasıl okuturum?</h2>
+<p>Ölçüm sekmesinde <b>Metin yapıştır</b>'a bas ya da iPhone uygulamasında <b>Fotoğraf seç</b>. Bulunan değerler kutulara dolar. Kaydetmeden önce kâğıdınla karşılaştır.</p>
 <h2>Nabız ve kalori neden görünmüyor?</h2>
 <p>Bu değerler Apple Sağlık'tan gelir ve bir saatin ölçmesi gerekir. Uygulamanın sağ üstündeki ayarlar düğmesinden Apple Sağlık'ı bağla, sonra iPhone Ayarlar'da uygulamaya okuma izni verdiğini kontrol et. İdman sırasında saatinde de antrenman başlatırsan nabız daha sık ölçülür.</p>
 <h2>Dili nasıl değiştiririm?</h2>
-<p>Uygulamanın sağ üstündeki ayarlar düğmesine bas, Türkçe ya da English seç.</p>
+<p>Uygulamanın sağ üstündeki ayarlar düğmesine bas, Türkçe ya da English seç. Renk, arka plan ve dinlenme süresi de oradadır.</p>
 <h2>Dinlenme bildirimi gelmiyor</h2>
 <p>iPhone Ayarlar'da Bildirimler bölümünden Let's Go Daily için bildirimleri aç.</p>
 <h2>Bize ulaş</h2>

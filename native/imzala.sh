@@ -28,12 +28,19 @@ security import "$DIR/cert.pem" -k "$K" -T /usr/bin/codesign >/dev/null
 curl -fsS https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer -o "$DIR/wwdr.cer"; security import "$DIR/wwdr.cer" -k "$K" >/dev/null 2>&1 || true
 security set-key-partition-list -S apple-tool:,apple: -s -k "$PW" "$K" >/dev/null 2>&1
 security list-keychains -d user -s "$K" $(security list-keychains -d user | tr -d '"')
-codesign -d --entitlements "$DIR/ent.plist" --xml "$A" 2>/dev/null
-cp "$DIR/app.mobileprovision" "$A/embedded.mobileprovision"
 R="anchor apple generic and certificate leaf[subject.OU] = \"$TEAM_ID\""
 find "$A/Frameworks" -depth \( -name '*.framework' -o -name '*.dylib' \) 2>/dev/null | while read -r F; do
   codesign -f -s "$ID" --keychain "$K" --timestamp=none -r "=designated => $R" "$F" 2>/dev/null; done || true
-codesign -f -s "$ID" --keychain "$K" --timestamp=none --generate-entitlement-der --entitlements "$DIR/ent.plist" -r "=designated => identifier \"com.gdogrucan.idman\" and $R" "$A" > "$DIR/s" 2>&1 || { sed "s/\".*\"//" "$DIR/s"; exit 1; }
+# imzala <paket> <profil> <bundle id>
+imzala() {
+  # Her paketin yetkisi ayrı dosyada: codesign var olan dosyanın üzerine yazmıyor
+  codesign -d --entitlements "$DIR/$2.plist" --xml "$1" 2>/dev/null
+  case "$(plutil -extract application-identifier raw "$DIR/$2.plist")" in *".$3") ;; *) echo "$2: yetkideki kimlik yanlış"; exit 1;; esac
+  cp "$DIR/$2.mobileprovision" "$1/embedded.mobileprovision"
+  codesign -f -s "$ID" --keychain "$K" --timestamp=none --generate-entitlement-der --entitlements "$DIR/$2.plist" -r "=designated => identifier \"$3\" and $R" "$1" > "$DIR/s" 2>&1 || { sed "s/\".*\"//" "$DIR/s"; exit 1; }
+}
+imzala "$A/PlugIns/RestWidget.appex" rest com.gdogrucan.idman.rest
+imzala "$A" app com.gdogrucan.idman
 codesign --verify --deep --strict -vv "$A" > "$DIR/v" 2>&1 || true
 grep -q 'satisfies its Designated' "$DIR/v" || { echo "Yeni imza da geçersiz"; exit 1; }
 rm "$IPA"; (cd "$DIR/ipa" && zip -qry "$IPA" .); echo "Yeni imza geçerli"
