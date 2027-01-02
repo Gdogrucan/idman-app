@@ -23,18 +23,18 @@ struct RestWidget: Widget {
                 DynamicIslandExpandedRegion(.trailing) { NextUp(state: context.state) }
                 DynamicIslandExpandedRegion(.bottom) { Bar(context: context) }
             } compactLeading: {
-                Image(systemName: "timer").foregroundStyle(tint(context))
+                Image(systemName: "timer").foregroundStyle(accent(context))
             } compactTrailing: {
                 Countdown(context: context).frame(width: 44)
             } minimal: {
-                Image(systemName: "timer").foregroundStyle(tint(context))
+                Image(systemName: "timer").foregroundStyle(accent(context))
             }
-            .keylineTint(tint(context))
+            .keylineTint(accent(context))
         }
     }
 }
 
-private func tint(_ context: ActivityViewContext<RestAttributes>) -> Color {
+private func accent(_ context: ActivityViewContext<RestAttributes>) -> Color {
     context.attributes.orange ? Color(red: 1, green: 0.35, blue: 0.12) : Color(red: 0.31, green: 0.69, blue: 0.94)
 }
 
@@ -62,7 +62,7 @@ private struct Bar: View {
             } currentValueLabel: {
                 EmptyView()
             }
-            .tint(tint(context))
+            .tint(accent(context))
         }
     }
 }
