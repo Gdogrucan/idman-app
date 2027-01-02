@@ -18,8 +18,8 @@ function prompt(){
 3. Age: under 30 / 30-44 / 45-59 / 60 or over / rather not say
 4. Height: under 165 cm / 165-174 / 175-184 / 185 or over / I don't know
 5. Weight: under 65 kg / 65-79 / 80-94 / 95 or over / I don't know
-6. Days a week: 2 / 3 / 4 / 5
-7. Areas for each day: you decide / upper and lower body / full body every day / I'll choose
+6. How many days a week can you train: 3 / 4 / 5 / 6
+7. "Do you have your own training order, or should I suggest one?": you suggest / I have my own. If I have my own, ask for each day separately: chest / back / legs / shoulders / arms / core / upper body / lower body / full body (up to 3 a day)
 8. Pain or injury (more than one allowed): none / shoulder / back / knee
 9. Where I train: full gym / home with dumbbells / home without equipment`,
 `If I mention a serious health problem, tell me to ask my doctor first. Then write the plan as ONE JSON code block in exactly this format:`,
@@ -38,8 +38,8 @@ function prompt(){
 3. Yaş: 30 altı / 30-44 / 45-59 / 60 ve üstü / söylemek istemiyorum
 4. Boy: 165 cm altı / 165-174 / 175-184 / 185 ve üstü / bilmiyorum
 5. Kilo: 65 kg altı / 65-79 / 80-94 / 95 ve üstü / bilmiyorum
-6. Haftada kaç gün: 2 / 3 / 4 / 5
-7. Günlerin bölgeleri: sen karar ver / üst ve alt vücut / her gün tüm vücut / ben seçeceğim
+6. Haftada kaç gün çalışabilirsin: 3 / 4 / 5 / 6
+7. "Çalışma için bir sıralaman var mı, yoksa ben mi önereyim?": sen öner / kendi sıralamam var. Kendi sıralamam varsa her gün için ayrı sor: göğüs / sırt / bacak / omuz / kol / karın / üst vücut / alt vücut / tüm vücut (günde en fazla 3)
 8. Ağrı ya da sakatlık (birden fazla olabilir): yok / omuz / bel / diz
 9. Nerede çalışıyorum: spor salonu / evde dumbbell ile / evde aletsiz`,
 `Ciddi bir sağlık sorunum varsa önce doktoruma danışmamı söyle. Sonra programı TEK bir JSON kod bloğu olarak, tam bu biçimde yaz:`,
