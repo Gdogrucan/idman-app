@@ -64,6 +64,9 @@ main{padding:14px 12px}
 .sr button{border:0;background:none;padding:0;min-height:42px;color:inherit;font-size:16px;display:grid;place-items:center}.sr svg{width:19px;height:19px;fill:none;stroke:var(--accT);stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}.sr input{width:100%;min-width:0;height:42px;border:0;border-radius:10px;background:none;text-align:center;font-size:16px;font-weight:500;color:inherit;padding:0}
 .sr.ok{color:var(--ink)}.sr.on{background:var(--done);color:var(--ink)}.sr.on input{font-size:18px;font-weight:600}.sr.on button{font-weight:600}
 .rb{margin-top:8px}.rb>div:first-child{display:flex;align-items:center;gap:7px}.rb>div:first-child>div{flex:1;padding-left:6px}.rb span{display:block;font-size:13px;color:var(--mute)}.rb b{font-size:30px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}.rb button{min-width:56px;min-height:44px;border:0;border-radius:22px;background:var(--btn);font-size:15px;font-weight:600}.rb .g{min-width:68px;background:var(--acc);color:var(--accInk)}.rb .br{height:5px;border-radius:3px;background:var(--btn);margin:10px 4px 2px;overflow:hidden}.rb .br i{display:block;height:100%;border-radius:3px;background:var(--ring)}
+/* Geçmiş: kayıtlı idman ayrıntısı, hareket tablosu */
+.ls>[data-w]{min-height:58px}.ls [data-w] small:empty,.wd:empty{display:none}.wd{margin:0 0 4px;color:var(--mute)}.wr{display:grid;grid-template-columns:1fr 1fr 1fr;min-height:36px;align-items:center;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.wr span{color:var(--mute)}.wr b{font-weight:500;text-align:right}.wr span+b:last-child{grid-column:2/4}
+.pt tbody th,.pt tbody td{border-bottom:0}.pt{min-width:100%;font-variant-numeric:tabular-nums}.pt th,.pt td{white-space:nowrap;text-align:left;padding:9px 14px 9px 0}.pt tbody th{font-weight:500;color:var(--ink);font-size:15px}.pt td b{font-size:17px;font-weight:600}.pt small{display:block;color:var(--mute);font-size:13px}
 /* Sıra değiştirme: satıra basılı tutup sürükle */
 .ls [data-open]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ls .drag{position:relative;z-index:2;background:var(--btn)!important;border-radius:12px;box-shadow:0 6px 18px #0003}.dh1{font-size:13px;color:var(--mute);margin:0 0 10px;text-align:center}
 .ask{position:fixed;left:12px;right:12px;max-width:536px;margin:0 auto;bottom:calc(92px + env(safe-area-inset-bottom));z-index:6;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 8px 30px #0004}.ask b{display:block;font-size:16px}.ask p{margin:2px 0 10px;font-size:14px;color:var(--mute)}.ask div{display:flex;gap:8px}.ask .btn{flex:1;min-height:46px;padding:0 8px;font-size:15px;line-height:1.2}
@@ -438,9 +441,10 @@ function finishSet(dr,e,j){const s=e.sets[j],car=isCar(e.id);
   if(dr.once){const w=storeWorkout(dr);if(!open)healthSave(w)}saveDraft();render();if(!open||!car)scrollTo({top:0,behavior:'smooth'})}
 function undoSet(dr,e,j){e.sets[j].done=false;open=e.id;setI=j;stopRest();lastTick=null;if(dr.once)storeWorkout(dr);saveDraft();render()}
 // Aynı günün kaydı tek tutulur; aynı aletin baştaki ve sondaki kardiyosu birleşir
-function storeWorkout(dr){const prev=Object.values(S.workouts).find(w=>w.day===day&&w.date===dr.date),ex=[];
+// Yalnızca bu taslağın kendi kaydı güncellenir; aynı gün yapılan ikinci idman ayrı kayıt olur
+function storeWorkout(dr){const prev=S.workouts[dr.once],ex=[];
   for(const e of dr.ex){const id=bid(e.id),sets=e.sets.map(s=>({kg:num(s.kg),reps:num(s.reps),done:!!s.done})),o=ex.find(x=>x.id===id);if(o){o.sets.push(...sets);if(e.note)o.note=[o.note,e.note].filter(Boolean).join(' · ')}else ex.push({id,...(e.note?{note:e.note}:{}),sets})}
-  const w={id:prev?.id||uid(),day,date:dr.date,t:prev?.t||nowT(),...(dr.t0?{t0:Math.min(dr.t0,prev?.t0||dr.t0),t1:Math.max(dr.t1,prev?.t1||0)}:{}),ex};
+  const w={id:prev?.id||uid(),day,n:dayObj().n,date:dr.date,t:prev?.t||nowT(),...(dr.t0?{t0:Math.min(dr.t0,prev?.t0||dr.t0),t1:Math.max(dr.t1,prev?.t1||0)}:{}),ex};
   S.workouts[w.id]=w;dr.once=w.id;saveWorkout(w);return w}
 // ---------- bugüne ekle ----------
 const CMAK=[[868,'Koşu bandında yürüyüş'],[628,'Koşu bandında koşu'],[90,'Bisiklet'],[590,'Yatar bisiklet'],[624,'Kürek makinesi'],[263,'Uzay yürüyüşü'],[758,'Merdiven makinesi'],[867,'Açık havada yürüyüş']];
@@ -623,7 +627,7 @@ function chart(pts,unit){ // pts [{x:label,y}]
   if(pts.length<1)return '<p class="hint pad">Grafik için en az bir kayıt gerekli.</p>';
   return `<svg class="ch" data-pts='${esc(JSON.stringify(pts))}' data-u="${esc(unit)}"></svg>`;
 }
-function drawCharts(){document.querySelectorAll('svg.ch').forEach(svg=>{const pts=JSON.parse(svg.dataset.pts),W=svg.clientWidth||320,H=220,l=40,r=14,t=16,b=30;
+function drawCharts(){document.querySelectorAll('svg.ch').forEach(svg=>{const pts=JSON.parse(svg.dataset.pts),W=svg.clientWidth||320,H=220,l=40,r=22,t=16,b=30;
   const ys=pts.map(p=>p.y);let lo=Math.min(...ys),hi=Math.max(...ys);if(lo===hi){lo-=1;hi+=1}const padv=(hi-lo)*.15;lo-=padv;hi+=padv;
   const X=i=>pts.length===1?(l+W-r)/2:l+i*(W-l-r)/(pts.length-1),Y=v=>t+(hi-v)*(H-t-b)/(hi-lo);
   const ticks=[lo+(hi-lo)*.1,(lo+hi)/2,hi-(hi-lo)*.1];
@@ -660,6 +664,15 @@ function measureCard(){const A=mList();hState??=A.length&&!A.some(x=>x.st==='aç
 const paintM=()=>{const c=$('#mcard');if(!c)return;const d=c.querySelector('.dts')?.scrollTop;hScr=c.querySelector('.mscr')?.scrollLeft??null;c.innerHTML=measureCard();if(d&&c.querySelector('.dts'))c.querySelector('.dts').scrollTop=d;const g=$('.mch');if(g){chartRO.observe(g.parentNode);drawMeasures()}};
 const chartRO=new ResizeObserver(()=>{drawCharts();drawMeasures()});
 
+const wName=w=>w.n||S.program.days.find(d=>d.id===w.day)?.n||'';
+const wSum=w=>w.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0)+' set'+(w.t1-w.t0>59999?' · '+Math.round((w.t1-w.t0)/60000)+' dk':'');
+// Kayıtlı idmanın ayrıntısı
+function showW(id){const w=S.workouts[id],d=$('#dlg');if(!w)return;
+  d.innerHTML=`<div class="dh"><h2>${esc(fmtD(w.date))}${wName(w)?' · '+esc(wName(w)):''}</h2><button class="x" data-close aria-label="Kapat">✕</button></div><div class="dbody"><p class="wd">${wSum(w)}</p>${NAT?`<p class="wd" data-hw="${esc(w.id)}"></p>`:''}
+   ${w.ex.filter(e=>e.sets.some(s=>s.done)).map(e=>{const car=isCar(e.id);return `<h3>${esc(exName(e.id))}</h3>${e.sets.filter(s=>s.done).map((s,i)=>`<div class="wr">${car?`<span>Süre</span><b>${esc(nf(s.reps))} dk</b>`:`<span>${i+1}. set</span><b>${esc(nf(s.kg))} kg</b><b>${esc(nf(s.reps))} tekrar</b>`}</div>`).join('')}${e.note?`<p class="note">${esc(e.note)}</p>`:''}`}).join('')}
+   <button class="btn sm red" data-dw="${esc(w.id)}" style="margin-top:20px">Bu idmanı sil</button></div>`;
+  if(!d.open)d.showModal();d.scrollTop=0;healthPaint()}
+function askReset(){const d=$('#dlg');d.innerHTML=`<div class="dh"><h2>Bugünü sıfırla</h2><button class="x" data-close aria-label="Kapat">✕</button></div><div class="dbody"><p style="margin-top:0">Ekrandaki tikler ve süre silinir. Kaydettiğin idmanlar Geçmiş'te kalır.</p><div class="row"><button class="btn" data-close style="flex:1">Vazgeç</button><button class="btn pri" id="resetok" style="flex:1">Sıfırla</button></div></div>`;if(!d.open)d.showModal()}
 function rGecmis(){
   header('Geçmiş','İlerlemen bir bakışta');
   const W=wList();const exIds=[...new Set(W.flatMap(w=>w.ex.filter(e=>e.sets.some(s=>s.done)).map(e=>e.id)))];
@@ -668,12 +681,12 @@ function rGecmis(){
   if(hEx){const car=isCar(hEx),U=car?'dk':'kg',pts=W.map(w=>{const e=w.ex.find(x=>x.id===hEx);if(!e)return null;const d=e.sets.filter(s=>s.done&&(car?num(s.reps):num(s.kg))!=null);if(!d.length)return null;return {x:fmtD(w.date),y:car?d.reduce((a,s)=>a+num(s.reps),0):Math.max(...d.map(s=>num(s.kg))),reps:d.reduce((a,s)=>a+(num(s.reps)||0),0),sets:d}}).filter(Boolean);
     const f=pts[0],l=pts[pts.length-1];
     exHtml=`<div class="fg"><label for="hex">Hareket</label><select id="hex">${exIds.map(k=>`<option value="${esc(k)}"${k===hEx?' selected':''}>${esc(exName(k))}</option>`).join('')}</select></div>
-     <div class="stat" style="margin-top:12px"><div><b>${esc(nf(l.y))} ${U}</b><span>${car?'son süre':'son en yüksek'}</span></div><div><b class="${l.y>f.y?'up':''}">${l.y>=f.y?'+':''}${esc(nf(Math.round((l.y-f.y)*10)/10))} ${U}</b><span>başlangıçtan beri</span></div>${car?'':`<div><b>${l.reps}</b><span>son toplam tekrar</span></div>`}</div>
-     ${chart(pts.map(p=>({x:p.x,y:p.y})),U)}
-     <div class="scroll"><table><thead><tr><th>Tarih</th><th>Setler</th></tr></thead><tbody>${pts.slice().reverse().map(p=>`<tr><td>${esc(p.x)}</td><td>${p.sets.map(s=>esc(setTxt(hEx,s))).join(' · ')}</td></tr>`).join('')}</tbody></table></div>`}
+     <div class="stat" style="margin-top:12px"><div><b>${esc(nf(l.y))} ${U}</b><span>${car?'son süre':'son en yüksek'}</span></div>${pts.length<2?'':`<div><b class="${l.y>f.y?'up':''}">${l.y>=f.y?'+':''}${esc(nf(Math.round((l.y-f.y)*10)/10))} ${U}</b><span>başlangıçtan beri</span></div>`}${car?'':`<div><b>${l.reps}</b><span>son toplam tekrar</span></div>`}</div>
+     ${pts.length<2?'<p class="hint" style="margin:12px 0">İkinci kayıttan sonra burada grafik çıkar.</p>':chart(pts.map(p=>({x:p.x,y:p.y})),U)}
+     <div class="scroll"><table class="pt"><thead><tr><th>Tarih</th>${car?'<th>Süre</th>':Array.from({length:Math.max(...pts.map(p=>p.sets.length))},(_,i)=>`<th>${i+1}. set</th>`).join('')}</tr></thead><tbody>${pts.slice().reverse().map(p=>`<tr><th>${esc(p.x)}</th>${car?`<td>${esc(nf(p.y))} dk</td>`:p.sets.map(s=>`<td><b>${esc(nf(s.kg))}</b> kg<small>${esc(nf(s.reps))} tekrar</small></td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
   $('#view').innerHTML=`<h2 class="sec" style="margin-top:4px">Hareket ilerlemesi</h2><div class="card pad">${exHtml}</div>
    <h2 class="sec">Ölçümlerin</h2><div class="card" id="mcard"></div>
-   <h2 class="sec">Kayıtlı idmanlar</h2><div class="card">${W.length?`<table><tbody>${W.slice().reverse().map(w=>`<tr><td>${esc(fmtD(w.date))}</td><td>${esc(S.program.days.find(d=>d.id===w.day)?.n||'')}${NAT?`<div class="hint" data-hw="${esc(w.id)}" style="margin:0"></div>`:''}</td><td>${w.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0)} set${w.t1-w.t0>59999?' · '+Math.round((w.t1-w.t0)/60000)+' dk':''}</td><td style="text-align:end"><button class="del" data-dw="${esc(w.id)}" aria-label="Sil">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="pad hint">Henüz idman yok.</p>'}</div>
+   <h2 class="sec">Kayıtlı idmanlar</h2><div class="card">${W.length?`<div class="ls">${W.slice().reverse().map(w=>`<button data-w="${esc(w.id)}"><b>${esc(fmtD(w.date))}${wName(w)?' · '+esc(wName(w)):''}<small>${wSum(w)}</small>${NAT?`<small data-hw="${esc(w.id)}"></small>`:''}</b>${CHV}</button>`).join('')}</div>`:'<p class="pad hint">Henüz idman yok.</p>'}</div>
    <h2 class="sec">Dışa aktar</h2><div class="card pad"><div class="row" style="margin-top:0"><button class="btn sm" data-csv="w">İdmanları CSV kopyala</button><button class="btn sm" data-csv="m">Ölçümleri CSV kopyala</button></div><div id="csvout"></div></div>
    ${NAT?'':`<h2 class="sec">Yedek</h2><div class="card pad"><p class="hint" style="margin-top:0">Kayıtların bu telefonda duruyor. Ara sıra yedeği kopyalayıp notlarına ya da kendine mesaj olarak sakla.</p>
    <div class="row" style="margin-top:0"><button class="btn sm" id="bk">Yedeği kopyala</button><button class="btn sm" id="rs">Yedekten geri yükle</button></div><div id="bkout"></div></div>`}`;
@@ -836,7 +849,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
   if(b.id==='finish'){const dr=draft(),dn=dr.ex.some(e=>e.sets.some(s=>s.done));if(!dn){toast('Henüz tiklenmiş set yok');return}
     stopRest();const w=storeWorkout(dr);saveDraft();open=null;setI=null;toast('İdman kaydedildi');render();scrollTo(0,0);healthSave(w);return}
   if(b.id==='start'){const dr=draft();dr.t0=Date.now();dr.s=1;saveDraft();render();return}
-  if(b.id==='reset'){stopRest();delete S.drafts[day];saveDraft();open=null;setI=null;live=null;render();toast('Bugün sıfırlandı');return}
+  if(b.id==='reset'){askReset();return}
+  if(ds.w){showW(ds.w);return}
+  if(b.id==='resetok'){$('#dlg').close();stopRest();delete S.drafts[day];saveDraft();open=null;setI=null;live=null;render();toast('Bugün sıfırlandı');return}
   if(b.id==='askall'){keepForAll(draft());render();toast('Programına işlendi');return}
   if(b.id==='asktoday'){delete draft().ask;saveDraft();render();toast('Sadece bu idmanda geçerli');return}
   if(b.id==='moreb'){const x=b.closest('[data-ex]').dataset.ex;moreOpen=moreOpen===x?null:x;render();return}
@@ -849,7 +864,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
   if(ds.st){newM.st=ds.st;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
   if(ds.mf){mFilter=ds.mf;rOlcum();return}
   if(ds.dm){if(b.dataset.sure){delete S.measures[ds.dm];delMeasure(ds.dm);rOlcum();toast('Ölçüm silindi')}else{b.dataset.sure=1;b.textContent='Sil?';b.style.color='var(--acc)'}return}
-  if(ds.dw){if(b.dataset.sure){for(const k in S.drafts)if(S.drafts[k].once===ds.dw)delete S.drafts[k];delete S.workouts[ds.dw];delWorkout(ds.dw);if(S.health)nat('healthDelete',{id:ds.dw}).catch(e=>console.warn(e));rGecmis();toast('İdman silindi')}else{b.dataset.sure=1;b.textContent='Sil?';b.style.color='var(--acc)'}return}
+  if(ds.dw){if(b.dataset.sure){for(const k in S.drafts)if(S.drafts[k].once===ds.dw)delete S.drafts[k];delete S.workouts[ds.dw];delWorkout(ds.dw);if(S.health)nat('healthDelete',{id:ds.dw}).catch(e=>console.warn(e));$('#dlg').close();rGecmis();toast('İdman silindi')}else{b.dataset.sure=1;b.textContent='Emin misin? Tekrar bas'}return}
   if(ds.hs){hState=ds.hs;hSel=null;$('.mscr')?.remove();paintM();return}
   if(ds.hv){hView=ds.hv;paintM();return}
   if(ds.oz){hOz=ds.oz;paintM();return}
