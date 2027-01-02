@@ -12,12 +12,12 @@ function prompt(){
   const L=common(),names=f=>L.filter(x=>f(x.id.startsWith('x-')&&car(+x.id.slice(2)))).map(x=>x.n).join('; ');
   const T=EN_UI()?[
 `Help me build a workout plan for the "Let's Go Daily" app.`,
-`First ask me these, ONE question at a time, and wait for my answer. I don't want to type: show every question with tappable choices, using your multiple-choice question tool if you have one. If you don't, write short numbered choices so I can answer with just a number. Always let me give my own answer too.
+`First ask me these, ONE question at a time, and wait for my answer. I don't want to type: show every question with tappable choices, using your multiple-choice question tool if you have one. If you don't, write short numbered choices so I can answer with just a number. Always let me give my own answer too. If your tool takes fewer choices, merge nearby ranges but always keep "I don't know". If I don't know something, carry on without it.
 1. Level: just starting / intermediate / advanced
 2. Goal: lose fat / increase muscle mass / get stronger / fit, athletic look / stay in shape
-3. Age: under 30 / 30-44 / 45-59 / 60 or over
-4. Height: under 165 cm / 165-174 / 175-184 / 185 or over
-5. Weight: under 65 kg / 65-79 / 80-94 / 95 or over
+3. Age: under 30 / 30-44 / 45-59 / 60 or over / rather not say
+4. Height: under 165 cm / 165-174 / 175-184 / 185 or over / I don't know
+5. Weight: under 65 kg / 65-79 / 80-94 / 95 or over / I don't know
 6. Days a week: 2 / 3 / 4 / 5
 7. Areas for each day: you decide / upper and lower body / full body every day / I'll choose
 8. Pain or injury (more than one allowed): none / shoulder / back / knee
@@ -32,12 +32,12 @@ function prompt(){
 - Put nothing but the plan in the code block. After it, tell me to copy the block, go back to the app and tap "Import plan".`,
 'Exercises: ','Cardio: ']:[
 `"Let's Go Daily" uygulaması için bana bir antrenman programı hazırla. Benimle Türkçe konuş.`,
-`Önce şunları TEK TEK sor, her seferinde cevabımı bekle. Elle yazmak istemiyorum: her soruyu dokunulacak seçeneklerle göster, çoktan seçmeli soru aracın varsa onu kullan. Yoksa kısa, numaralı seçenekler yaz ki yalnızca numarayla cevap vereyim. İstersem kendi cevabımı da yazabileyim.
+`Önce şunları TEK TEK sor, her seferinde cevabımı bekle. Elle yazmak istemiyorum: her soruyu dokunulacak seçeneklerle göster, çoktan seçmeli soru aracın varsa onu kullan. Yoksa kısa, numaralı seçenekler yaz ki yalnızca numarayla cevap vereyim. İstersem kendi cevabımı da yazabileyim. Aracın bu kadar seçenek almıyorsa yakın aralıkları birleştir ama "bilmiyorum" hep kalsın. Bilmediğim bilgiyi tekrar sorma, onsuz devam et.
 1. Seviye: yeni başlıyorum / orta / ileri
 2. Hedef: yağ yakmak / kas kütlesini artırmak / güçlenmek / fit ve atletik görünüm / formda kalmak
-3. Yaş: 30 altı / 30-44 / 45-59 / 60 ve üstü
-4. Boy: 165 cm altı / 165-174 / 175-184 / 185 ve üstü
-5. Kilo: 65 kg altı / 65-79 / 80-94 / 95 ve üstü
+3. Yaş: 30 altı / 30-44 / 45-59 / 60 ve üstü / söylemek istemiyorum
+4. Boy: 165 cm altı / 165-174 / 175-184 / 185 ve üstü / bilmiyorum
+5. Kilo: 65 kg altı / 65-79 / 80-94 / 95 ve üstü / bilmiyorum
 6. Haftada kaç gün: 2 / 3 / 4 / 5
 7. Günlerin bölgeleri: sen karar ver / üst ve alt vücut / her gün tüm vücut / ben seçeceğim
 8. Ağrı ya da sakatlık (birden fazla olabilir): yok / omuz / bel / diz
