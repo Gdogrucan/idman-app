@@ -24,7 +24,7 @@ jobs:
       - name: Aç ve kontrol et
         run: |
           APP=build/Build/Products/Debug-iphonesimulator/App.app
-          test -f "$APP/PrivacyInfo.xcprivacy"
+          test -f "$APP/PrivacyInfo.xcprivacy"; test -d "$APP/PlugIns/RestWidget.appex"
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if 'iPhone' in x['name'] and x['name'].endswith('Pro')][-1])")
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID"
           xcrun simctl install "$UDID" "$APP"
@@ -59,6 +59,7 @@ jobs:
             CURRENT_PROJECT_VERSION=${{ github.run_number }} DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGNING_ALLOWED=NO archive \
             | grep -E 'error:|ARCHIVE'
           # İmzasız arşiv HealthKit yetkisini taşımaz; dışa aktarma asıl imzayı atmadan önce ekleniyor.
+          codesign -f -s - App.xcarchive/Products/Applications/App.app/PlugIns/RestWidget.appex
           codesign -f -s - --entitlements ios/App/App/App.entitlements App.xcarchive/Products/Applications/App.app
       - name: İmzala ve TestFlight'a yükle
         env:

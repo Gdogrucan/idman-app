@@ -1,2 +1,3 @@
 "NSHealthUpdateUsageDescription" = "Bitirdiğin idmanlar, süresiyle birlikte Sağlık uygulamasına kaydedilir.";
 "NSHealthShareUsageDescription" = "İdman sırasındaki nabzın ve yaktığın kalori, idman geçmişinde sana gösterilir. Saatinle ayrıca kaydettiğin idmanlar da iki kez yazılmasın diye kontrol edilir.";
+"NSCameraUsageDescription" = "Ölçüm kâğıdının fotoğrafını çekersen değerler telefonunda okunup kutulara yazılır.";

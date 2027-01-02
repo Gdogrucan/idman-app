@@ -46,6 +46,10 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Ölçüm kâğıdının fotoğrafını çekersen değerler telefonunda okunup kutulara yazılır.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Bitirdiğin idmanlar, süresiyle birlikte Sağlık uygulamasına kaydedilir.</string>
 	<key>NSHealthShareUsageDescription</key>

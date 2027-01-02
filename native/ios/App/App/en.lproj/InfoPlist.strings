@@ -1,2 +1,3 @@
 "NSHealthUpdateUsageDescription" = "Workouts you finish are saved to the Health app with their duration.";
 "NSHealthShareUsageDescription" = "Your heart rate and calories during workouts are shown to you in your workout history. Workouts you also record on your watch are checked so they are not saved twice.";
+"NSCameraUsageDescription" = "If you take a photo of your body scan printout, the values are read on your phone and filled in for you.";

@@ -25,7 +25,9 @@ function read(txt){
     for(const [k0,re] of LAB){const m=l.match(re);if(!m)continue;const k=k0==='musKg2'?'musKg':k0;
       if(k!=='trunk'&&k!=='waist'&&not.test(l))break;
       (labAt[k0]??=[]).push(i);
-      const after=nums[i].filter(n=>n.at>=m.index),unit=k==='waist'?'cm':k==='fatPct'||k==='trunk'?'%':'kg';
+      let after=nums[i].filter(n=>n.at>=m.index);const bare=after.filter(n=>!n.u); // çubuk grafiğin ölçek sayıları (55 70 85 100…) değer değildir
+      if(bare.length>3)after=after.filter(n=>n.u&&n.u!=='%');
+      const unit=k==='waist'?'cm':k==='fatPct'||k==='trunk'?'%':'kg';
       const fit=n=>{let v=n.v;if(/^lb/.test(n.u)){if(unit!=='kg')return null;v=Math.round(v*4.5359)/10}return inR(k,v)?v:null};
       let kk=k,n=after.find(n=>n.u===unit&&fit(n)!=null)||after.find(n=>!n.u&&fit(n)!=null)||after.find(n=>/^lb/.test(n.u)&&fit(n)!=null);
       if(!n&&k==='fatKg'){n=after.find(n=>n.u==='%');if(n)kk='fatPct'}
@@ -36,6 +38,8 @@ function read(txt){
   if(o.musKg==null&&o.musP&&o.kg)o.musKg=Math.round(o.kg*o.musP)/100;delete o.musP;
   // 2. karışık metin: kilo × oran = yağ sağlaması
   const occ=new Map();nums.flat().forEach(n=>{if(n.d||n.u)occ.set(n.v,(occ.get(n.v)||0)+1)});
+  const odd=o.kg&&o.fatKg&&o.fatPct&&Math.abs(o.kg*o.fatPct/100-o.fatKg)>.6;
+  if(odd){delete o.kg;delete o.fatKg;delete o.fatPct}
   if(o.kg==null||o.fatKg==null||o.fatPct==null){const V=[...occ.keys()];let best=null;
     const W=o.kg!=null?[o.kg]:V.filter(v=>inR('kg',v)&&v>=30),F=o.fatKg!=null?[o.fatKg]:V.filter(v=>inR('fatKg',v)),P=o.fatPct!=null?[o.fatPct]:V.filter(v=>inR('fatPct',v));
     for(const w of W)for(const f of F){if(f>=w*.7)continue;const lean=V.some(v=>Math.abs(v-(w-f))<.06);

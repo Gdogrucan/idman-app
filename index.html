@@ -468,10 +468,10 @@ function rOlcum(){
    <div class="card scroll">${L.length?`<table><thead><tr><th>Tarih</th><th></th>${MKEYS.map(k=>`<th>${k[1]}</th>`).join('')}<th></th></tr></thead><tbody>
    ${L.map(x=>`<tr><td>${esc(fmtD(x.date))} ${esc(x.t)}</td><td>${esc(x.st==='aç'?'Aç':'Tok')}</td>${MKEYS.map(([k])=>`<td>${esc(nf(x[k]))}</td>`).join('')}<td><button class="del" data-dm="${esc(x.id)}" aria-label="Sil">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="pad hint" style="margin:0">Henüz ölçüm yok.</p>'}</div>`;
 }
-function fillBody(txt){const r=readBody(txt),K=Object.keys(r).filter(k=>MKEYS.some(m=>m[0]===k));if(!K.length){toast('Bu metinde ölçüm bulamadım');return false}
+function fillBody(txt,got){const r=got||readBody(txt),K=Object.keys(r).filter(k=>MKEYS.some(m=>m[0]===k));if(!K.length){toast('Bu metinde ölçüm bulamadım');return false}
   Object.assign(newM,r);newM.hit=Object.keys(r);rOlcum();toast(K.length+' değer okundu');return true}
 async function readPic(f){toast('Fotoğraf okunuyor…');try{const b=await createImageBitmap(f),z=Math.min(1,2600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*z;c.height=b.height*z;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
-  const r=await nat('readText',{image:c.toDataURL('image/jpeg',.9).split(',')[1]});fillBody(r?.text||'')}catch(e){console.warn(e);toast('Fotoğraf okunamadı')}}
+  const r=await nat('readText',{image:c.toDataURL('image/jpeg',.9).split(',')[1]});const A=readBody(r?.rows||''),B=readBody(r?.text||''),n=o=>Object.keys(o).length;fillBody(null,n(A)>=n(B)?{...B,...A}:{...A,...B})}catch(e){console.warn(e);toast('Fotoğraf okunamadı')}}
 
 let target=null;let hq='',reg=null,hlimit=40,sel=[],lv='b',preName='',preCfg=null;// sel: [{id,n}]
 const isSel=id=>sel.some(x=>x.id===id);
@@ -612,13 +612,14 @@ let restEnd=0,restLen=0,restT=null;
 const restDef=()=>S.program.rest||75,restLeft=()=>Math.ceil((restEnd-Date.now())/1000);
 function runRest(){clearInterval(restT);restT=setInterval(tickRest,250)}
 function startRest(){restLen=restDef();restEnd=Date.now()+restLen*1000;S.rest={end:restEnd,len:restLen};saveLocal();runRest();restNotify()}
-const restNotify=()=>{const c=current(draft());return nat('restNotify',{at:restEnd,from:restEnd-restLen*1000,title:tr('Dinlenme bitti'),body:tr('Sıradaki sete geç.'),label:tr('Dinlenme'),next:c?exName(c.e.id):'',detail:c?(isCar(c.e.id)?'':tr((c.j+1)+'. set')+' · ')+tr(setTxt(c.e.id,c.e.sets[c.j])):''}).catch(e=>console.warn(e))};
+const restNotify=()=>{const c=current(draft());return nat('restNotify',{at:restEnd,from:restEnd-restLen*1000,title:tr('Dinlenme bitti'),body:tr('Sıradaki sete geç.'),label:tr('Dinlenme'),next:c?exName(c.e.id):'',orange:S.acc==='orange',detail:c?(isCar(c.e.id)?'':tr((c.j+1)+'. set')+' · ')+tr(setTxt(c.e.id,c.e.sets[c.j])):''}).catch(e=>console.warn(e))};
 function stopRest(){if(restEnd)nat('restCancel').catch(()=>{});clearInterval(restT);restT=null;restEnd=0;if(S.rest){delete S.rest;saveLocal()}}
 function tickRest(){if(!restEnd)return;const left=restLeft();
-  if(left<=0){clearInterval(restT);restT=null;restEnd=0;delete S.rest;saveLocal();if(left>-3){if(NAT)nat('buzz').catch(()=>{});else try{navigator.vibrate?.([200,100,200])}catch(e){}toast('Dinlenme bitti, sıradaki sete geç')}
+  if(left<=0){clearInterval(restT);restT=null;restEnd=0;delete S.rest;saveLocal();nat('restEnd').catch(()=>{});if(left>-3){if(NAT)nat('buzz').catch(()=>{});else try{navigator.vibrate?.([200,100,200])}catch(e){}toast('Dinlenme bitti, sıradaki sete geç')}
     if(tab==='idman'&&!editMode)render();return}
   const m=$('#rm');if(!m)return;m.textContent=Math.floor(left/60)+':'+pad(left%60);const c=2*Math.PI*78;$('#rr').setAttribute('stroke-dasharray',c*Math.max(0,Math.min(1,left/restLen))+' '+c)}
 if(S.rest){if(S.rest.end>Date.now()){restEnd=S.rest.end;restLen=S.rest.len;runRest()}else delete S.rest}
+if(!restEnd)nat('restEnd').catch(()=>{}); // önceki açılıştan kalan sayacı kaldır
 setInterval(()=>{const m=$('#mins');if(m&&tab==='idman')m.textContent=mins(draft())},20000);
 // ---------- Apple Sağlık (yalnızca iPhone uygulaması) ----------
 // S.health: tanımsız = henüz sorulmadı, 1 = açık, 0 = kapalı. Nabız ve kalori saklanmaz, her seferinde Sağlık'tan okunur.
