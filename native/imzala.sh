@@ -33,9 +33,11 @@ find "$A/Frameworks" -depth \( -name '*.framework' -o -name '*.dylib' \) 2>/dev/
   codesign -f -s "$ID" --keychain "$K" --timestamp=none -r "=designated => $R" "$F" 2>/dev/null; done || true
 # imzala <paket> <profil> <bundle id>
 imzala() {
-  codesign -d --entitlements "$DIR/ent.plist" --xml "$1" 2>/dev/null
+  # Her paketin yetkisi ayrı dosyada: codesign var olan dosyanın üzerine yazmıyor
+  codesign -d --entitlements "$DIR/$2.plist" --xml "$1" 2>/dev/null
+  case "$(plutil -extract application-identifier raw "$DIR/$2.plist")" in *".$3") ;; *) echo "$2: yetkideki kimlik yanlış"; exit 1;; esac
   cp "$DIR/$2.mobileprovision" "$1/embedded.mobileprovision"
-  codesign -f -s "$ID" --keychain "$K" --timestamp=none --generate-entitlement-der --entitlements "$DIR/ent.plist" -r "=designated => identifier \"$3\" and $R" "$1" > "$DIR/s" 2>&1 || { sed "s/\".*\"//" "$DIR/s"; exit 1; }
+  codesign -f -s "$ID" --keychain "$K" --timestamp=none --generate-entitlement-der --entitlements "$DIR/$2.plist" -r "=designated => identifier \"$3\" and $R" "$1" > "$DIR/s" 2>&1 || { sed "s/\".*\"//" "$DIR/s"; exit 1; }
 }
 imzala "$A/PlugIns/RestWidget.appex" rest com.gdogrucan.idman.rest
 imzala "$A" app com.gdogrucan.idman
