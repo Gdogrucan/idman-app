@@ -375,7 +375,7 @@ function finishSet(dr,e,j){const s=e.sets[j],car=isCar(e.id);
   if(prev!=null&&num(s.kg)>prev)toast('Yeni rekor! '+nf(num(s.kg))+' kg');
   if(allDone(e)){const i=dr.ex.indexOf(e),nx=dr.ex.slice(i+1).find(x=>!allDone(x))||dr.ex.find(x=>!allDone(x));open=nx?nx.id:null}else open=e.id;
   if(open&&!car)startRest();else stopRest();
-  if(dr.once)storeWorkout(dr);saveDraft();render();if(!open||!car)scrollTo({top:0,behavior:'smooth'})}
+  if(dr.once){const w=storeWorkout(dr);if(!open)healthSave(w)}saveDraft();render();if(!open||!car)scrollTo({top:0,behavior:'smooth'})}
 function undoSet(dr,e,j){e.sets[j].done=false;open=e.id;setI=j;stopRest();lastTick=null;if(dr.once)storeWorkout(dr);saveDraft();render()}
 // Aynı günün kaydı tek tutulur; aynı aletin baştaki ve sondaki kardiyosu birleşir
 function storeWorkout(dr){const prev=Object.values(S.workouts).find(w=>w.day===day&&w.date===dr.date),ex=[];
