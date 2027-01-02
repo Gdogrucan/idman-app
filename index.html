@@ -165,6 +165,7 @@ textarea.csv{width:100%;height:140px;font:14px/1.4 ui-monospace,monospace;border
 <div class="toast" id="toast"></div>
 <script src="en.js"></script>
 <script src="read.js"></script>
+<script src="ai.js"></script>
 <script>
 {
 // iPhone uygulaması (native/): web sürümünde NAT false olur ve nat() hiçbir şey yapmaz
@@ -414,16 +415,18 @@ function fillDay(d){const lv=plan.lv||'o',L0=LV.find(l=>l[0]===lv);if(!d.o){d.it
   if(d.o==='beg'){d.items=BEG.map(b=>({ex:b[0],n:b[0].startsWith('x-')?nm(LIBX[+b[0].slice(2)]):exName(b[0]),sets:b[1],reps:b[2],kg:b[3]??null,note:b[4]||''}));return}
   const used=new Set(plan.days.filter(x=>x!==d&&dopts(x.o).some(r=>dopts(d.o).includes(r))).flatMap(x=>x.items).filter(x=>x.ex.startsWith('x-')).map(x=>+x.ex.slice(2)));
   d.items=pickFor(d.o,PLV[lv][2],used,lv).map(x=>({ex:'x-'+x.k,n:nm(x),sets:L0[2],reps:L0[3]}))}
-function togOpt(d,o){let a=(d.o||'').split('+').filter(Boolean);if(a.includes(o))a=a.filter(x=>x!==o);else if(o==='beg')a=['beg'];else{a=a.filter(x=>x!=='beg');if(a.length>2){toast('Bir güne en fazla 3 bölge seçebilirsin');return}a.push(o)}d.o=a.join('+')||null;fillDay(d);rPlan()}
+function togOpt(d,o){let a=(d.o||'').split('+').filter(Boolean);if(a.includes(o))a=a.filter(x=>x!==o);else if(o==='beg')a=['beg'];else{a=a.filter(x=>x!=='beg');if(a.length>2){toast('Bir güne en fazla 3 bölge seçebilirsin');return}a.push(o)}d.o=a.join('+')||null;delete d.n;fillDay(d);rPlan()}
 function newPlan(k){return{k,lv:pLv||'o',days:Array.from({length:k},()=>({o:null,items:[]}))}}
 function rPlan(){const v=$('#view');if(!LIBX){header('Program','');v.innerHTML='<p class="hint pad">Yükleniyor…</p>';loadLib().then(()=>{if(tab==='program')render()});return}
   if(!plan&&!pLv){header('Programın','<b style="color:var(--accT)">1. adım</b> · Seviyeni seç');
     v.innerHTML=Object.entries(PLV).map(([k,x])=>`<button class="pk" data-plv="${k}"><b>${x[0]}</b><span>${x[1]}</span></button>`).join('')
+     +'<button class="pk" id="aiopen"><b>Claude ile program oluştur</b><span>Claude sana birkaç soru sorar, programını hazırlar</span></button>'
      +(myDays().length?`<div class="pcur"><span>Mevcut programın</span><b>${myDays().map((d,i)=>(i+1)+'. '+esc(d.n)).join(' · ')}</b>
      <div class="row" style="margin:8px 0 0;gap:8px">${pdel?`<button class="btn sm" id="pdelno">Vazgeç</button><button class="btn sm" id="pdelyes" style="background:#c62828;color:#fff">Evet, programı sil</button>`:`<button class="btn sm pri" id="pshuf">Hareketleri karıştır</button>${S.program.prevShuf?'<button class="btn sm" id="punshuf">Geri al</button>':''}<button class="btn sm" id="pcuredit">Düzenle</button><button class="btn sm" id="pdel" style="color:var(--red)">Programı sil</button>`}</div>
      ${pdel?'<p class="hint" style="margin:6px 0 0">Sadece program silinir. Geçmiş idmanların ve ölçümlerin kalır.</p>':''}</div>`:'');return}
   if(!plan){header(esc(PLV[pLv][0]),'<b style="color:var(--accT)">2. adım</b> · Haftada kaç gün spora gideceksin?');
     v.innerHTML=`<button class="btn pri big" id="plvback" style="margin-bottom:12px">← Seviyeyi değiştir</button>`+[3,4,5].map(n=>`<button class="pk" data-pk="${n}"><b>${n} gün</b><span>Haftada ${n} gün idman, ${7-n} gün dinlenme</span></button>`).join('');return}
+  if(plan.ai){rAiPlan();return}
   const k=plan.k,ready=plan.days.every(d=>d.items.length),opts=DOPT.filter(o=>o[0]!=='beg'||plan.lv==='b');
   header([3,4,5].includes(k)?k+' günlük program':'Programın','<b style="color:var(--accT)">3. adım</b> · Her güne 1, 2 ya da 3 bölge seç, hareketler kendiliğinden gelir');
   v.innerHTML=`<button class="btn pri big" id="pback" style="margin-bottom:12px">← Gün sayısını değiştir</button>
@@ -431,11 +434,34 @@ function rPlan(){const v=$('#view');if(!LIBX){header('Program','');v.innerHTML='
      <div class="ochips" role="group" aria-label="${i+1}. gün bölgesi">${opts.map(o=>`<button data-popt="${i}" data-o="${o[0]}" aria-pressed="${(d.o||'').split('+').includes(o[0])}">${o[1]}</button>`).join('')}</div>
      ${d.items.length?`<ol class="plist">${d.items.map(x=>`<li>${esc(x.n)}</li>`).join('')}</ol><button class="btn sm" data-pedit="${i}">Hareketleri değiştir</button>`:'<p class="hint" style="margin:6px 0 0">Bölge seçince hareketler burada görünür.</p>'}</div>`).join('')}
    <div class="sbar"><button class="btn pri big" id="psave"${ready?'':' disabled'}>${ready?'Başla':'Önce her güne bölge seç'}</button></div>`}
+const AI=planAI({PRE,TOON,CMAK,CARDIO,LIB,EN_UI,isCar,getLib:()=>LIBX});
+// Claude'dan gelen programın kaydedilmeden önceki önizlemesi
+const aiAmt=x=>isCar(x.ex)?x.reps+' dk':`${x.sets} × ${x.reps}${x.u?' '+x.u:''}`;
+function rAiPlan(){header('Programın hazır','Kontrol et, sonra Başla');
+  $('#view').innerHTML=`${plan.days.map((d,i)=>`<div class="card pad pday"><div class="prow"><span class="num">${i+1}</span><b data-raw>${esc(d.n||tr('Gün '+(i+1)))}</b></div>
+     <ol class="plist">${d.items.map(x=>`<li><span data-raw>${esc(x.n)}</span> <span class="hint">${aiAmt(x)}</span>${x.ai==null?'':`<br><span class="hint">${x.ai?`Claude'un yazdığı: ${esc(x.ai)}`:'Kütüphanede yok, çizimi ve anlatımı olmaz'}</span>`}</li>`).join('')}</ol><button class="btn sm" data-pedit="${i}">Hareketleri değiştir</button></div>`).join('')}
+   ${myDays().length?'<p class="hint" style="margin:0 6px 10px">Başla deyince mevcut programının yerine geçer. Geçmiş idmanların ve ölçümlerin kalır.</p>':''}
+   <button class="btn big" id="aicancel" style="background:var(--card);margin:0 0 10px">Vazgeç</button>
+   <div class="sbar"><button class="btn pri big" id="psave"${plan.days.every(d=>d.items.length)?'':' disabled'}>Başla</button></div>`}
+function aiDlg(paste){const d=$('#dlg'),p=AI.prompt();
+  d.innerHTML=`<div class="dh"><h2>Claude ile program oluştur</h2><button class="x" data-close aria-label="Kapat">✕</button></div><div class="dbody">
+   <h3>1. Claude'a sor</h3><p class="hint" style="margin:0 0 10px">Claude açılınca hazır mesajı gönder ve soruları cevapla. Mesaj kutusu boş gelirse yapıştır, metin kopyalandı. Kendi Claude hesabın gerekir.</p>
+   <a class="btn pri big" id="aigo" href="${esc(AI.url(p))}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">Claude'u aç</a>
+   <h3>2. Programı getir</h3><p class="hint" style="margin:0 0 10px">Claude'un yazdığı program bloğunu kopyala, buraya dön ve içe aktar.</p>
+   <button class="btn big" id="aiin">Programı içe aktar</button>
+   ${paste?`<p class="hint" role="alert" style="margin:12px 0 6px">${paste}</p><textarea class="csv" id="aitxt" placeholder="Claude'un cevabını buraya yapıştır" aria-label="Claude'un cevabı"></textarea>`:''}</div>`;
+  if(!d.open)d.showModal();if(paste)$('#aitxt').focus()}
+async function aiImport(text){try{await loadLib()}catch(e){toast('Kütüphane yüklenemedi');return true}
+  const r=AI.read(text);if(!r)return false;plan=r;pLv=r.lv;$('#dlg').close();tab='program';render();scrollTo(0,0);return true}
+const aiCopy=p=>NAT?nat('clipSet',{text:p}):navigator.clipboard?navigator.clipboard.writeText(p):Promise.reject(new Error('clipboard'));
+async function aiPaste(){let t='';try{t=NAT?(await nat('clipGet'))?.text:await navigator.clipboard.readText()}catch(e){console.warn(e)}
+  if(!t?.trim()){aiDlg('Panoyu okuyamadım. Kopyaladığın metni buraya yapıştır.');return}
+  if(!await aiImport(t))aiDlg('Kopyaladığın metinde program bulamadım. Claude\'un yazdığı bloğun tamamını kopyalayıp buraya yapıştır.')}
 function savePlan(){const P=S.program;P.custom??={};
   for(const d of myDays())delete S.drafts[d.id];
   P.days=P.days.filter(d=>!d.mine);let first=null;
-  plan.days.forEach((d,i)=>{const id='w-'+uid(),o=doName(d.o);first??=id;
-    d.items.forEach(x=>{if(x.ex.startsWith('x-')){P.custom[x.ex]=x.n;LIB[x.ex]??={n:x.n,lib:+x.ex.slice(2)}}});
+  plan.days.forEach((d,i)=>{const id='w-'+uid(),o=d.n||doName(d.o);first??=id;
+    d.items.forEach(x=>{const b=bid(x.ex);if(b.startsWith('x-')){P.custom[b]=x.n;LIB[b]??={n:x.n,lib:+b.slice(2)}}else if(b.startsWith('u-')){P.custom[b]=x.n;LIB[b]??={n:x.n,custom:1}}});
     P.days.push({id,n:o||'Gün '+(i+1),o:d.o,mine:1,items:d.items.map(x=>({ex:x.ex,kg:x.kg??null,reps:x.reps||10,sets:x.sets||3,note:x.note||''}))})});
   delete P.prevShuf;P.split=plan.k;P.lv=plan.lv;P.mode='program';plan=null;pLv=null;planOpen=false;planPick=false;day=first;tab='idman';saveProgram();render();scrollTo(0,0);toast('Program kaydedildi')}
 function rEdit(D){
@@ -670,9 +696,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
   if(b.id==='pdel'){pdel=true;rPlan();return}
   if(b.id==='pdelno'){pdel=false;rPlan();return}
   if(b.id==='pdelyes'){const P=S.program;for(const d of myDays())delete S.drafts[d.id];P.days=P.days.filter(d=>!d.mine);delete P.split;delete P.prevShuf;pdel=false;saveProgram();rPlan();toast('Program silindi');return}
-  if(b.id==='pcuredit'){plan={k:S.program.split||myDays().length,lv:S.program.lv||'o',days:myDays().map(d=>({o:d.o||null,items:d.items.map(i=>({ex:i.ex,n:exName(i.ex),sets:i.sets,reps:i.reps,kg:i.kg,note:i.note}))}))};pLv=plan.lv;rPlan();scrollTo(0,0);return}
+  if(b.id==='pcuredit'){plan={k:S.program.split||myDays().length,lv:S.program.lv||'o',days:myDays().map(d=>({n:d.n,o:d.o||null,items:d.items.map(i=>({ex:i.ex,n:exName(i.ex),sets:i.sets,reps:i.reps,kg:i.kg,note:i.note}))}))};pLv=plan.lv;rPlan();scrollTo(0,0);return}
   if(ds.pedit!=null){pedit=+ds.pedit;const d=plan.days[pedit];sel=d.items.map(x=>({id:x.ex,n:x.n}));reg=dopts(d.o).length===1&&dopts(d.o)[0][2]||'genel';hq='';hlimit=40;tab='hareket';render();scrollTo(0,0);return}
   if(b.id==='psave'){savePlan();return}
+  if(b.id==='aiopen'){loadLib().then(()=>aiDlg()).catch(()=>toast('Kütüphane yüklenemedi'));return}
+  if(b.id==='aiin'){aiPaste();return}
+  if(b.id==='aicancel'){plan=null;pLv=null;rPlan();scrollTo(0,0);return}
   
   if(b.hasAttribute('data-planopen')){planOpen=true;plan={k:S.program.split||myDays().length,days:myDays().map(d=>({o:d.o||'ust',items:d.items.map(i=>({ex:i.ex,n:exName(i.ex),sets:i.sets,reps:i.reps,kg:i.kg,note:i.note}))}))};if(![3,4,5,'b'].includes(plan.k))plan.k=4;render();return}
   if(ds.mode){S.program.mode=ds.mode;day=ds.mode==='program'?(nextMyDay()||day):DOW.find(d=>d.d===new Date().getDay()).id;open=null;editMode=false;saveProgram();render();return}
@@ -750,7 +779,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
     const out=$('#csvout');out.innerHTML='<textarea class="csv" readonly aria-label="CSV"></textarea>';out.firstChild.value=txt;
     navigator.clipboard?.writeText(txt).then(()=>toast('CSV kopyalandı'),()=>{out.firstChild.select();toast('Metni seçip kopyala')});return}
 });
+document.addEventListener('click',e=>{if(e.target.closest('#aigo'))aiCopy(AI.prompt()).catch(x=>console.warn(x))}); // bağlantının kendisi Claude'u açar
 document.addEventListener('input',e=>{const el=e.target;
+  if(el.id==='aitxt'){if(el.value.includes('}'))aiImport(el.value);return}
   if(el.dataset.f){const card=el.closest('[data-ex]'),j=+card.dataset.set,dr=draft(),ex=dr.ex.find(x=>x.id===card.dataset.ex),f=el.dataset.f;ex.sets[j][f]=el.value;
     for(let k=j+1;k<ex.sets.length;k++)if(!ex.sets[k].done)ex.sets[k][f]=el.value; // sonraki setler de aynı değerle gelsin
     if(ex.sets[j].done){const o=card.querySelector(`[data-seti="${j}"]`);if(o)o.textContent='✓ '+setTxt(ex.id,ex.sets[j]);if(dr.once)storeWorkout(dr)}saveDraft();return}

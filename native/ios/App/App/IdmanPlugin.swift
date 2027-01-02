@@ -5,6 +5,7 @@ import UserNotifications
 import AudioToolbox
 import ActivityKit
 import Vision
+import UIKit
 
 /// Web tarafının kullandığı iPhone özellikleri: kayıtların kalıcı kopyası, dinlenme bildirimi ve sayacı, fotoğraftan yazı okuma, Apple Sağlık.
 @objc(IdmanPlugin)
@@ -19,6 +20,8 @@ final class IdmanPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "restEnd", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readText", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "buzz", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clipSet", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clipGet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthConnect", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthSave", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "healthDelete", returnType: CAPPluginReturnPromise),
@@ -182,6 +185,18 @@ final class IdmanPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func buzz(_ call: CAPPluginCall) {
         AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
         call.resolve()
+    }
+
+    // MARK: - Pano (Claude ile program oluşturma)
+
+    @objc func clipSet(_ call: CAPPluginCall) {
+        let text = call.getString("text") ?? ""
+        DispatchQueue.main.async { UIPasteboard.general.string = text; call.resolve() }
+    }
+
+    /// iOS, başka uygulamadan kopyalanan metin için kullanıcıya kendisi izin sorar.
+    @objc func clipGet(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { call.resolve(["text": UIPasteboard.general.string ?? ""]) }
     }
 
     private func clearRest(_ center: UNUserNotificationCenter) {
