@@ -148,8 +148,11 @@ textarea.csv{width:100%;height:140px;font:14px/1.4 ui-monospace,monospace;border
 .li b{display:block;line-height:1.25;font-weight:500}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .nat .th{display:none}.nat .li .lt{grid-template-columns:minmax(0,1fr)}.nat .reg{min-height:76px;justify-content:center}.nat .reg .plus{display:none}
+:root{--m0:#257de0;--m1:#f47230;--m2:#00b894;--m3:#f2a600;--m4:#ee7fac;--m5:#008a17}:root[data-theme=dark]{--m0:#338ced;--m1:#e76624;--m2:#00a888;--m3:#d28e05;--m4:#e24d8b;--m5:#0aac23}
+.mwrap{position:relative}.mscr{overflow-x:auto;scrollbar-width:none}.mscr::-webkit-scrollbar{display:none}svg.mch{display:block;touch-action:pan-x pan-y}.mnm{position:absolute;left:10px;font-size:13px;font-weight:600;background:var(--card);padding:0 6px 0 0;display:flex;align-items:center;gap:6px;pointer-events:none}.mnm::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}.dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center}.dot svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3.500;stroke-linecap:round;stroke-linejoin:round;display:none}[aria-pressed=true]>.dot{background:var(--c)}[aria-pressed=true]>.dot svg{display:block}.ml [aria-pressed=false] .l,.ml [aria-pressed=false] .w{color:var(--mute);font-weight:400}
+.oz{display:grid;grid-template-columns:112px minmax(0,1fr);border-top:1px solid var(--line)}.oz .dts{max-height:440px;overflow-y:auto;border-right:1px solid var(--line);padding:8px}.oz .dts button{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:none;text-align:start;padding:6px 10px;font-size:15px;line-height:1.25}.oz .yr{font-size:12px;color:var(--mute);padding:10px 10px 4px;font-weight:600}.oz .dts small{display:block;font-size:12px;color:var(--mute)}.oz .dts [aria-pressed=true]{background:var(--acc);color:var(--accInk);font-weight:600}.oz .dts [aria-pressed=true] small{color:inherit;font-weight:400}.oz .ml{padding:0 14px}.oz .ml>div{min-height:50px}.oz .hdg{font-weight:600}
 /* Ölçüm */
-.ml{padding:0 16px}.ml>*{display:flex;align-items:center;width:100%;min-height:54px;border:0;background:none;text-align:start;padding:0;gap:10px}.ml>*+*{border-top:1px solid var(--line)}.ml label,.ml .l{flex:1;font-size:16px}.ml input{width:128px;height:44px;border:0;border-radius:12px;background:var(--btn);padding:0 12px;text-align:end;font-size:17px}.ml input[type=date],.ml input[type=time]{width:150px}.ml small{width:24px;color:var(--mute);font-size:14px}.ml .hit input{background:var(--done);outline:1.5px solid var(--ring)}.ml .w{font-weight:600}.ml .tog{width:150px;min-height:44px}.ml [aria-pressed=true] .l{color:var(--accT);font-weight:600}
+.ml{padding:0 16px}.ml>*{display:flex;align-items:center;width:100%;min-height:54px;border:0;background:none;text-align:start;padding:0;gap:10px}.ml>*+*{border-top:1px solid var(--line)}.ml label,.ml .l{flex:1;font-size:16px}.ml input{width:128px;height:44px;border:0;border-radius:12px;background:var(--btn);padding:0 12px;text-align:end;font-size:17px}.ml input[type=date],.ml input[type=time]{width:150px}.ml small{width:24px;color:var(--mute);font-size:14px}.ml .hit input{background:var(--done);outline:1.5px solid var(--ring)}.ml .w{font-weight:600}.ml .tog{width:150px;min-height:44px}
 </style>
 </head>
 <body>
@@ -242,7 +245,7 @@ if(NAT)document.querySelector('meta[name=viewport]').content+=',maximum-scale=1,
 if(NAT){const had=!!localStorage.getItem(LS);
   nat('storeGet').then(r=>{natReady=true;if(!had&&r?.value){const o=JSON.parse(r.value);if(o?.program){localStorage.setItem(LS,r.value);location.reload();return}}natSave()}).catch(e=>{natReady=true;console.warn(e)});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&natT)natSave()})}
-let tab='idman',open=null,mFilter='all',hEx=null,hMetric='kg',hState='aç',editMode=false,newM=null;
+let tab='idman',open=null,mFilter='all',hEx=null,hOff=new Set(),hSel=null,hView='grafik',hOz=null,hScr=null,hState=null,editMode=false,newM=null;
 const t0=new Date().getDay();
 let day=DOW.find(d=>d.d===t0).id;
 if(S.program.mode==='program'){const nd=(()=>{try{return nextMyDay()}catch(e){return null}})();if(nd)day=nd}
@@ -545,7 +548,33 @@ function drawCharts(){document.querySelectorAll('svg.ch').forEach(svg=>{const pt
   svg.innerHTML=ticks.map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(nf(Math.round(v*10)/10))}</text>`).join('')+
    `<polyline fill="none" stroke="var(--ring)" stroke-width="3" stroke-linejoin="round" points="${pts.map((p,i)=>X(i)+','+Y(p.y)).join(' ')}"/>`+
    pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.y)}" r="4.5" fill="var(--card)" stroke="var(--ring)" stroke-width="2.5"><title>${esc(p.x)}: ${esc(nf(p.y))} ${esc(svg.dataset.u)}</title></circle>`+((i%every===0||i===pts.length-1)?`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(p.x)}</text>`:'')).join('')})}
-const chartRO=new ResizeObserver(()=>drawCharts());
+// Ölçüm grafiği: her değer kendi renginde bir çizgi (renk sırası MKEYS ile aynı, --m0…--m5). Birimler farklı olduğu için
+// her çizgi kendi şeridinde ve kendi aralığında durur; tarihler ortaktır, her noktanın üstünde o günün değeri yazar.
+const mList=()=>Object.values(S.measures).sort((a,b)=>(a.date+a.t).localeCompare(b.date+b.t)),mVal=v=>nf(Math.round(v*100)/100);
+function drawMeasures(){const svg=$('.mch');if(!svg)return;const box=svg.parentNode,M=mList().filter(x=>x.st===hState),n=M.length,LH=92,b=30;
+  const ser=MKEYS.map(([k,l,u],i)=>({k,l,u,i,p:M.map((x,j)=>({j,v:num(x[k])})).filter(p=>p.v!=null)})).filter(x=>x.p.length&&!hOff.has(x.k));
+  const W=Math.max(box.clientWidth||320,n*58),H=ser.length*LH+b,pl=30,X=j=>n>1?pl+j*(W-pl*2)/(n-1):W/2;
+  svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg._x=M.map((_,j)=>X(j));
+  svg.innerHTML=(hSel!=null?`<rect x="${X(hSel)-26}" y="0" width="52" height="${H}" rx="14" fill="var(--btn)" opacity=".7"/>`:'')+
+   ser.map((x,q)=>{const top=q*LH+50,hgt=LH-62,vs=x.p.map(p=>p.v),md=(Math.min(...vs)+Math.max(...vs))/2,sp=Math.max(Math.max(...vs)-Math.min(...vs),Math.abs(md)*.03,.1),Y=v=>top+hgt/2-(v-md)/sp*hgt;
+    return (q?`<line x1="0" x2="${W}" y1="${q*LH}" y2="${q*LH}" stroke="var(--line)"/>`:'')+`<polyline fill="none" stroke="var(--m${x.i})" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round" points="${x.p.map(p=>X(p.j)+','+Y(p.v)).join(' ')}"/>`+
+     x.p.map(p=>`<circle cx="${X(p.j)}" cy="${Y(p.v)}" r="5" fill="var(--m${x.i})" stroke="var(--card)" stroke-width="2"/><text x="${X(p.j)}" y="${Y(p.v)-9}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${esc(mVal(p.v))}</text>`).join('')}).join('')+
+   M.map((x,j)=>`<text x="${X(j)}" y="${H-9}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(fmtD(x.date))}</text>`).join('');
+  box.parentNode.querySelectorAll('.mnm').forEach(e=>e.remove());ser.forEach((x,q)=>{const e=document.createElement('span');e.className='mnm';e.style.cssText=`top:${q*LH+4}px;--c:var(--m${x.i})`;e.textContent=tr(x.l)+' ('+x.u+')';box.parentNode.append(e)});
+  if(svg.dataset.w!=W){svg.dataset.w=W;box.scrollLeft=hScr??W}}
+function measureCard(){const A=mList();hState??=A.length&&!A.some(x=>x.st==='aç')?'tok':'aç';const val=(x,k,u)=>x&&num(x[k])!=null?esc(mVal(num(x[k])))+' '+u:'–';
+  const head=`<div class="pad" style="padding-bottom:12px"><button class="btn pri" data-tab="olcum" style="width:100%;margin-bottom:12px">+ Yeni ölçüm gir</button>
+    <div class="tog" role="group" aria-label="Görünüm">${[['grafik','Grafik'],['ozet','Özet']].map(([k,l])=>`<button data-hv="${k}" aria-pressed="${hView===k}">${l}</button>`).join('')}</div>`;
+  if(!A.length)return head+'<p class="hint" style="margin:14px 2px 2px">Henüz ölçüm yok.</p></div>';
+  if(hView==='ozet'){const L=A.slice().reverse(),x=L.find(m=>m.id===hOz)||L[0],Y0=today().slice(0,4);
+    return head+`</div><div class="oz"><div class="dts" role="group" aria-label="Ölçüm tarihi">${L.map((m,i)=>`${m.date.slice(0,4)!==(i?L[i-1].date.slice(0,4):Y0)?`<div class="yr">${m.date.slice(0,4)}</div>`:''}<button data-oz="${esc(m.id)}" aria-pressed="${m===x}">${esc(fmtD(m.date))}<small>${esc(m.t||'')} · <span>${m.st==='aç'?'Aç':'Tok'}</span></small></button>`).join('')}</div>
+     <div class="ml"><div class="hdg"><span>${x===L[0]?'Son ölçüm':esc(fmtD(x.date)+(x.date.slice(0,4)===Y0?'':' '+x.date.slice(0,4)))}</span></div>${MKEYS.map(([k,l,u])=>`<div><span class="l">${l}</span><span class="w">${val(x,k,u)}</span></div>`).join('')}</div></div>`}
+  const M=A.filter(x=>x.st===hState);if(hSel!=null&&!M[hSel])hSel=null;const last=k=>hSel!=null?M[hSel]:M.filter(x=>num(x[k])!=null).pop();
+  return head+`<div class="tog" role="group" aria-label="Durum" style="margin-top:10px">${['aç','tok'].map(s=>`<button data-hs="${s}" aria-pressed="${hState===s}">${s==='aç'?'Aç':'Tok'}</button>`).join('')}</div></div>
+    ${M.length?`<div class="mwrap"><div class="mscr"><svg class="mch" role="img" aria-label="Ölçüm grafiği"></svg></div></div>`:'<p class="hint" style="margin:0 18px 14px">Bu durumda ölçüm yok.</p>'}
+    ${M.length?`<div class="ml" style="border-top:1px solid var(--line)"><div style="min-height:42px"><b style="font-size:15px">${esc(hSel!=null?fmtD(M[hSel].date):tr('Son ölçüm'))}</b></div>${MKEYS.map(([k,l,u],i)=>`<button data-hm="${k}" aria-pressed="${!hOff.has(k)}" style="--c:var(--m${i})"><span class="dot">${CHK}</span><span class="l">${l}</span><span class="w">${val(last(k),k,u)}</span></button>`).join('')}</div>`:''}`}
+const paintM=()=>{const c=$('#mcard');if(!c)return;const d=c.querySelector('.dts')?.scrollTop;hScr=c.querySelector('.mscr')?.scrollLeft??null;c.innerHTML=measureCard();if(d&&c.querySelector('.dts'))c.querySelector('.dts').scrollTop=d;const g=$('.mch');if(g){chartRO.observe(g.parentNode);drawMeasures()}};
+const chartRO=new ResizeObserver(()=>{drawCharts();drawMeasures()});
 
 function rGecmis(){
   header('Geçmiş','İlerlemen bir bakışta');
@@ -558,18 +587,13 @@ function rGecmis(){
      <div class="stat" style="margin-top:12px"><div><b>${esc(nf(l.y))} ${U}</b><span>${car?'son süre':'son en yüksek'}</span></div><div><b class="${l.y>f.y?'up':''}">${l.y>=f.y?'+':''}${esc(nf(Math.round((l.y-f.y)*10)/10))} ${U}</b><span>başlangıçtan beri</span></div>${car?'':`<div><b>${l.reps}</b><span>son toplam tekrar</span></div>`}</div>
      ${chart(pts.map(p=>({x:p.x,y:p.y})),U)}
      <div class="scroll"><table><thead><tr><th>Tarih</th><th>Setler</th></tr></thead><tbody>${pts.slice().reverse().map(p=>`<tr><td>${esc(p.x)}</td><td>${p.sets.map(s=>esc(setTxt(hEx,s))).join(' · ')}</td></tr>`).join('')}</tbody></table></div>`}
-  const MS=Object.values(S.measures).filter(x=>x.st===hState).sort((a,b)=>(a.date+a.t).localeCompare(b.date+b.t)),M=MS.filter(x=>num(x[hMetric])!=null),lastM=k=>{const x=MS.filter(x=>num(x[k])!=null).pop();return x?num(x[k]):null};
-  const mk=MKEYS.find(k=>k[0]===hMetric);
   $('#view').innerHTML=`<h2 class="sec" style="margin-top:4px">Hareket ilerlemesi</h2><div class="card pad">${exHtml}</div>
-   <h2 class="sec">Ölçüm grafiği</h2><div class="card"><div class="pad" style="padding-bottom:6px"><button class="btn pri" data-tab="olcum" style="width:100%;margin-bottom:12px">+ Yeni ölçüm gir</button>
-    <div class="tog" role="group" aria-label="Durum">${['aç','tok'].map(s=>`<button data-hs="${s}" aria-pressed="${hState===s}">${s==='aç'?'Aç':'Tok'}</button>`).join('')}</div></div>
-    <div class="ml">${MKEYS.map(([k,l,u])=>`<button data-hm="${k}" aria-pressed="${k===hMetric}"><span class="l">${l}</span><span class="w">${lastM(k)==null?'–':esc(nf(lastM(k)))+' '+u}</span>${CHV.replace('class="chv"','width="18" height="18" fill="none" stroke="var(--mute)" stroke-width="2"')}</button>`).join('')}</div>
-    <div style="padding:4px 12px 12px;border-top:1px solid var(--line)"><p class="hint" style="margin:10px 4px 0"><b>${mk[1]}</b></p>${chart(M.map(x=>({x:fmtD(x.date),y:num(x[hMetric])})),mk[2])}</div></div>
+   <h2 class="sec">Ölçümlerin</h2><div class="card" id="mcard"></div>
    <h2 class="sec">Kayıtlı idmanlar</h2><div class="card">${W.length?`<table><tbody>${W.slice().reverse().map(w=>`<tr><td>${esc(fmtD(w.date))}</td><td>${esc(S.program.days.find(d=>d.id===w.day)?.n||'')}${NAT?`<div class="hint" data-hw="${esc(w.id)}" style="margin:0"></div>`:''}</td><td>${w.ex.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0)} set${w.t1-w.t0>59999?' · '+Math.round((w.t1-w.t0)/60000)+' dk':''}</td><td style="text-align:end"><button class="del" data-dw="${esc(w.id)}" aria-label="Sil">✕</button></td></tr>`).join('')}</tbody></table>`:'<p class="pad hint">Henüz idman yok.</p>'}</div>
    <h2 class="sec">Dışa aktar</h2><div class="card pad"><div class="row" style="margin-top:0"><button class="btn sm" data-csv="w">İdmanları CSV kopyala</button><button class="btn sm" data-csv="m">Ölçümleri CSV kopyala</button></div><div id="csvout"></div></div>
    ${NAT?'':`<h2 class="sec">Yedek</h2><div class="card pad"><p class="hint" style="margin-top:0">Kayıtların bu telefonda duruyor. Ara sıra yedeği kopyalayıp notlarına ya da kendine mesaj olarak sakla.</p>
    <div class="row" style="margin-top:0"><button class="btn sm" id="bk">Yedeği kopyala</button><button class="btn sm" id="rs">Yedekten geri yükle</button></div><div id="bkout"></div></div>`}`;
-  healthPaint();
+  healthPaint();paintM();
   document.querySelectorAll('svg.ch').forEach(s=>chartRO.observe(s));drawCharts();
 }
 
@@ -732,8 +756,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
   if(ds.mf){mFilter=ds.mf;rOlcum();return}
   if(ds.dm){if(b.dataset.sure){delete S.measures[ds.dm];delMeasure(ds.dm);rOlcum();toast('Ölçüm silindi')}else{b.dataset.sure=1;b.textContent='Sil?';b.style.color='var(--acc)'}return}
   if(ds.dw){if(b.dataset.sure){for(const k in S.drafts)if(S.drafts[k].once===ds.dw)delete S.drafts[k];delete S.workouts[ds.dw];delWorkout(ds.dw);if(S.health)nat('healthDelete',{id:ds.dw}).catch(e=>console.warn(e));rGecmis();toast('İdman silindi')}else{b.dataset.sure=1;b.textContent='Sil?';b.style.color='var(--acc)'}return}
-  if(ds.hs){hState=ds.hs;rGecmis();return}
-  if(ds.hm){hMetric=ds.hm;const y=scrollY;rGecmis();scrollTo(0,y);return}
+  if(ds.hs){hState=ds.hs;hSel=null;$('.mscr')?.remove();paintM();return}
+  if(ds.hv){hView=ds.hv;paintM();return}
+  if(ds.oz){hOz=ds.oz;paintM();return}
+  if(ds.hm){if(hOff.has(ds.hm))hOff.delete(ds.hm);else{hOff.add(ds.hm);if(MKEYS.every(k=>hOff.has(k[0])))hOff.clear()}paintM();return}
   if(b.id==='gear'){settings();return}
   if(ds.acc||ds.theme){if(ds.acc)S.acc=ds.acc;else S.theme=ds.theme;saveLocal();paintTheme();settings();render();return}
   if(ds.rdef){S.program.rest=Math.max(15,Math.min(600,restDef()+ +ds.rdef));saveProgram();settings();return}
@@ -750,6 +776,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ope
     const out=$('#csvout');out.innerHTML='<textarea class="csv" readonly aria-label="CSV"></textarea>';out.firstChild.value=txt;
     navigator.clipboard?.writeText(txt).then(()=>toast('CSV kopyalandı'),()=>{out.firstChild.select();toast('Metni seçip kopyala')});return}
 });
+document.addEventListener('click',e=>{const g=e.target.closest('.mch');if(!g?._x)return;const x=e.clientX-g.getBoundingClientRect().left;let n=0;g._x.forEach((v,i)=>{if(Math.abs(v-x)<Math.abs(g._x[n]-x))n=i});hSel=hSel===n?null:n;paintM()});
 document.addEventListener('input',e=>{const el=e.target;
   if(el.dataset.f){const card=el.closest('[data-ex]'),j=+card.dataset.set,dr=draft(),ex=dr.ex.find(x=>x.id===card.dataset.ex),f=el.dataset.f;ex.sets[j][f]=el.value;
     for(let k=j+1;k<ex.sets.length;k++)if(!ex.sets[k].done)ex.sets[k][f]=el.value; // sonraki setler de aynı değerle gelsin
