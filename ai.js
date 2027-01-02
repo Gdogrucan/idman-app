@@ -19,9 +19,9 @@ function prompt(){
 4. Height: under 165 cm / 165-174 / 175-184 / 185 or over / I don't know
 5. Weight: under 65 kg / 65-79 / 80-94 / 95 or over / I don't know
 6. How many days a week can you train: 3 / 4 / 5 / 6
-7. "Do you have your own training order, or should I suggest one?": you suggest / I have my own. If I have my own, ask for each day separately: chest / back / legs / shoulders / arms / core / upper body / lower body / full body (more than one allowed, up to 3 a day)
+7. "Do you have your own training order, or should I suggest one?": "You decide" / "I want to choose". If I want to choose, ask for each day separately, for example "Which area on day 1?": chest / back / legs / shoulders / arms / core / upper body / lower body / full body (more than one allowed, up to 3 a day)
 8. Pain or injury (more than one allowed): none / shoulder / back / knee
-9. Where I train (more than one allowed): full gym / home with dumbbells / home without equipment`,
+I train at a gym, so don't ask where.`,
 `If I mention a serious health problem, tell me to ask my doctor first. Then write the plan as ONE JSON code block in exactly this format:`,
 `Rules:
 - "days" is an ordered list (day 1, day 2...), one entry per training day. No rest days and no weekday names.
@@ -39,9 +39,9 @@ function prompt(){
 4. Boy: 165 cm altı / 165-174 / 175-184 / 185 ve üstü / bilmiyorum
 5. Kilo: 65 kg altı / 65-79 / 80-94 / 95 ve üstü / bilmiyorum
 6. Haftada kaç gün çalışabilirsin: 3 / 4 / 5 / 6
-7. "Çalışma için bir sıralaman var mı, yoksa ben mi önereyim?": sen öner / kendi sıralamam var. Kendi sıralamam varsa her gün için ayrı sor: göğüs / sırt / bacak / omuz / kol / karın / üst vücut / alt vücut / tüm vücut (birden fazla seçilebilir, günde en fazla 3)
+7. "Çalışma için bir sıralaman var mı, yoksa ben mi önereyim?": "Sen belirle" / "Kendim seçmek istiyorum". Kendim seçmek istersem her gün için ayrı sor, örneğin "1. gün hangi bölge?": göğüs / sırt / bacak / omuz / kol / karın / üst vücut / alt vücut / tüm vücut (birden fazla seçilebilir, günde en fazla 3)
 8. Ağrı ya da sakatlık (birden fazla seçilebilir): yok / omuz / bel / diz
-9. Nerede çalışıyorum (birden fazla seçilebilir): spor salonu / evde dumbbell ile / evde aletsiz`,
+Spor salonunda çalışıyorum, yerimi sorma.`,
 `Ciddi bir sağlık sorunum varsa önce doktoruma danışmamı söyle. Sonra programı TEK bir JSON kod bloğu olarak, tam bu biçimde yaz:`,
 `Kurallar:
 - "days" sıralı listedir (1. gün, 2. gün...), her idman günü için bir kayıt. Dinlenme günü ve haftanın gün adları olmasın.
