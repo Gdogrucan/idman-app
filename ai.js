@@ -14,7 +14,7 @@ function prompt(){
 `Help me build a workout plan for the "Let's Go Daily" app.`,
 `First ask me these, ONE question at a time, and wait for my answer. I don't want to type: show every question with tappable choices, using your multiple-choice question tool if you have one. If you don't, write short numbered choices so I can answer with just a number. Always let me give my own answer too.
 1. Level: just starting / intermediate / advanced
-2. Goal: lose fat / build muscle / get stronger / stay fit
+2. Goal: lose fat / increase muscle mass / get stronger / fit, athletic look / stay in shape
 3. Age: under 30 / 30-44 / 45-59 / 60 or over
 4. Height: under 165 cm / 165-174 / 175-184 / 185 or over
 5. Weight: under 65 kg / 65-79 / 80-94 / 95 or over
@@ -34,7 +34,7 @@ function prompt(){
 `"Let's Go Daily" uygulaması için bana bir antrenman programı hazırla. Benimle Türkçe konuş.`,
 `Önce şunları TEK TEK sor, her seferinde cevabımı bekle. Elle yazmak istemiyorum: her soruyu dokunulacak seçeneklerle göster, çoktan seçmeli soru aracın varsa onu kullan. Yoksa kısa, numaralı seçenekler yaz ki yalnızca numarayla cevap vereyim. İstersem kendi cevabımı da yazabileyim.
 1. Seviye: yeni başlıyorum / orta / ileri
-2. Hedef: yağ yakmak / kas yapmak / güçlenmek / formda kalmak
+2. Hedef: yağ yakmak / kas kütlesini artırmak / güçlenmek / fit ve atletik görünüm / formda kalmak
 3. Yaş: 30 altı / 30-44 / 45-59 / 60 ve üstü
 4. Boy: 165 cm altı / 165-174 / 175-184 / 185 ve üstü
 5. Kilo: 65 kg altı / 65-79 / 80-94 / 95 ve üstü
